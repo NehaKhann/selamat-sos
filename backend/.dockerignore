@@ -1,0 +1,6 @@
+.venv
+.runtime
+.env
+.env.*
+*.db
+__pycache__

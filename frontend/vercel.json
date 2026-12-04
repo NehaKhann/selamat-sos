@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/((?!assets/|sw\\.js|mark\\.svg|manifest\\.webmanifest).*)",
+      "destination": "/"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+# SELAMAT SOS handover
+
+SELAMAT SOS is a fictional emergency communication exercise for Malaysia. Caller and dispatcher features run locally with SQLite. See [README.md](README.md) for architecture, native Windows commands and all routes. See [DEMO.md](docs/DEMO.md) for the exact sequence to demonstrate.
+
+## Ready locally
+
+1. Start the FastAPI backend after configuring a private demo password and applying migration 0001.
+2. Start Vite. Open http://127.0.0.1:5173/demo and choose the Mandarin exercise.
+3. Explicitly select fictional coordinates, review and submit.
+4. Open http://127.0.0.1:5173/dispatch/login and sign in with the configured account. Open the report and compare the original text, location and labeled bilingual mock output.
+5. Acknowledge and simulate dispatch. Check the caller status, then demonstrate the Survival Mode queue in production preview.
+
+SQLite, the mock Mandarin fixture, and the local deterministic rules were exercised. The caller locale files cover English, Bahasa Melayu, Mandarin and Tamil. The browser walkthrough tested the language switch, the Mandarin case and Tamil simulator fixture. This is not a native-speaker translation assessment.
+
+## Pending and deferred
+
+- Actual Groq calls and cloud database persistence require credentials. The configured candidates are `openai/gpt-oss-20b` and `whisper-large-v3-turbo`. No live model was used. See [DEPLOYMENT.md](docs/DEPLOYMENT.md).
+- Local audio capture and protected retrieval were exercised, while live transcription remains unverified.
+- Deploy files are ready for owner review. Public deployment, PostgreSQL execution, Docker execution, mobile handset permission behavior, native SMS/share delivery, and assistive-technology testing remain unverified.
+- Refinements include fully localizing ancillary content, durable background processing, distributed authorization and rate limits, load testing and review by qualified translators and emergency-domain specialists.
+
+See [TEST_RESULTS.md](TEST_RESULTS.md), [evaluation.json](docs/evaluation.json), [screenshots](docs/screenshots), [security](docs/SECURITY.md), [manual testing](docs/TESTING.md) and [pitch](docs/PITCH.md). Owner tests await confirmation. Development began on 4 December 2026, before the stated event. Preserve that date and keep the prior project's work separate in any event disclosure.

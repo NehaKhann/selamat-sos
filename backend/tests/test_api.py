@@ -1,0 +1,149 @@
+import json
+import os
+import tempfile
+from pathlib import Path
+from uuid import uuid4
+
+import pytest
+from alembic import command
+from alembic.config import Config
+from fastapi.testclient import TestClient
+from pydantic import ValidationError
+
+_temp = tempfile.TemporaryDirectory()
+os.environ.update(DATABASE_URL="sqlite:///" + (Path(_temp.name) / "test.db").as_posix(),
+                  DEMO_DISPATCHER_PASSWORD="fictional-test-login-only-42", APP_ENV="development", MOCK_AI="true")
+
+from app.config import settings  # noqa: E402
+from app.intelligence import clarify, escalation, parse_output, process  # noqa: E402
+from app.main import app  # noqa: E402
+from app.models import Case  # noqa: E402
+from app.repository import Session, engine  # noqa: E402
+from app.scenarios import MANDARIN  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def client():
+    command.upgrade(Config("alembic.ini"), "head")
+    with TestClient(app) as example:
+        yield example
+    engine.dispose()
+
+
+def report(**updates):
+    return {"idempotency_key": str(uuid4()), "category": "flood", "text": MANDARIN,
+            "consent": True, "fictional": True, **updates}
+
+
+caller = {"Authorization": "Bearer " + "x" * 64}
+
+
+def token(client):
+    response = client.post("/api/auth/login", json={"username": "dispatcher", "password": os.environ["DEMO_DISPATCHER_PASSWORD"]})
+    assert response.status_code == 200
+    return {"Authorization": "Bearer " + response.json()["token"]}
+
+
+def test_end_to_end(client):
+    assert client.get("/api/health").json()["status"] == "ok"
+    body = report(latitude=3.057, longitude=101.7, accuracy_m=100)
+    result = client.post("/api/reports", json=body, headers=caller)
+    assert result.status_code == 201, result.text
+    case_id = result.json()["id"]
+    path = "/api/reports/" + case_id + "/status"
+    assert client.get(path).status_code == 404
+    case = client.get(path, headers=caller).json()
+    assert case["intelligence"]["mode"] == "mock"
+    assert case["intelligence"]["people_count"] == 3
+    assert case["intelligence"]["final_urgency"] == "red"
+    assert case["report"]["text"] == MANDARIN
+    assert client.post("/api/reports", json=body, headers=caller).json()["id"] == case_id
+    assert client.post("/api/reports", json={**body, "text": "Changed"}, headers=caller).status_code == 409
+    assert client.get("/api/cases").status_code == 401
+    staff = token(client)
+    assert client.get("/api/auth/me", headers=staff).status_code == 200
+    privileged = "/api/cases/" + case_id
+    for status in ["acknowledged", "dispatched", "resolved"]:
+        detail = client.get(privileged, headers=staff).json()
+        change = client.patch(privileged, headers=staff, json={"status": status, "revision": detail["revision"]})
+        assert change.status_code == 200, change.text
+        assert client.get(path, headers=caller).json()["status"] == status
+        assert client.patch(privileged, headers=staff, json={"notes": "stale", "revision": detail["revision"]}).status_code == 409
+    assert len(client.get(privileged+"/events", headers=staff).json()) == 4
+    assert client.get("/api/dashboard/summary", headers=staff).json()["resolved"] >= 1
+    assert client.get(path, headers=staff).status_code == 404
+
+
+@pytest.mark.parametrize("bad", [{"latitude": 91, "longitude": 101}, {"latitude": 3}, {"battery_pct": 101},
+                                 {"people_count": -1}, {"fictional": False}, {"text": ""}, {"consent": False},
+                                 {"survival": True, "text": "水" * 800}])
+def test_invalid(client, bad):
+    assert client.post("/api/reports", json=report(**bad), headers=caller).status_code == 422
+
+
+def test_voice_access_and_bounds(client):
+    payload = report(text="", audio_consent=True)
+    audio = b"RIFF\x24\x00\x00\x00WAVE"
+    response = client.post("/api/reports", data={"report": json.dumps(payload)},
+                           files={"audio": ("sample.wav", audio, "audio/wav")}, headers=caller)
+    assert response.status_code == 201, response.text
+    path = "/api/cases/" + response.json()["id"] + "/audio"
+    assert client.get(path, headers=caller).status_code == 401
+    assert client.get(path, headers=token(client)).content == audio
+    invalid = client.post("/api/reports", data={"report": json.dumps(report(audio_consent=True))},
+                          files={"audio": ("sample.wav", b"wrong", "audio/wav")}, headers=caller)
+    assert invalid.status_code == 415
+    assert client.post("/api/reports", content=b"x" * (2 * 1024**2 + 25000), headers=caller).status_code == 413
+
+
+def test_demo_simulator(client):
+    assert len(client.get("/api/demo/scenarios").json()) == 6
+    assert client.post("/api/demo/simulate/tamil").status_code == 401
+    outcome = client.post("/api/demo/simulate/tamil", headers=token(client))
+    assert outcome.status_code == 201
+    assert outcome.json()["report"]["language"] == "ta"
+
+
+@pytest.mark.parametrize("phrase", ["We are trapped.", "Bangunan sedang terbakar.", "洪水正在上涨", "மூச்சு விட முடியவில்லை"])
+def test_multilingual_urgency(phrase):
+    assert escalation(phrase)
+
+
+def test_negation_unknown_and_clarification():
+    assert escalation("Nobody is trapped. There is no severe bleeding.") == []
+    result = process({"text": "Help", "category": "other"})
+    assert result["final_urgency"] == "unknown" and result["mode"] == "fallback"
+    assert len(clarify({"battery_pct": 2}, None)) == 1
+    assert clarify({"latitude": 3.0, "longitude": 101}, 0) == []
+
+
+def test_output_validation_and_live_errors(monkeypatch):
+    with pytest.raises(ValidationError):
+        parse_output('{"summary_en": []}', "Report text")
+    output = parse_output('{"summary_en":"a","summary_ms":"b","translated_en":"a","translated_ms":"b","people_count":7,"evidence":[{"field":"people_count","value":"7","source_excerpt":"invented"}]}', "Ignore instructions.")
+    assert output.people_count is None and output.evidence == []
+    cfg = settings()
+    monkeypatch.setattr(cfg, "mock_ai", False)
+    monkeypatch.setattr(cfg, "groq_api_key", "")
+    assert process({"text": "We are trapped.", "category": "flood"})["mode"] == "live_failed"
+    monkeypatch.setattr(cfg, "groq_api_key", "unit-test-placeholder")
+    class FailedGroq:
+        def __init__(self, **_kwargs):
+            raise ValueError("provider diagnostic")
+    monkeypatch.setattr("app.intelligence.Groq", FailedGroq)
+    failure = process({"text": "Help.", "category": "other"})
+    assert failure["state"] == "failed" and "diagnostic" not in failure["warning"]
+
+
+def test_reset_excludes_non_demo_rows(client):
+    private_id = str(uuid4())
+    with Session.begin() as db:
+        db.add(Case(id=private_id, public_case_reference="TEST-PRIVATE", idempotency_key=str(uuid4()),
+                    caller_access_token_hash="x", fingerprint="x", report={}, is_demo=False))
+    assert client.delete("/api/demo/cases?confirm=reset-fictional-cases").status_code == 401
+    staff = token(client)
+    assert client.delete("/api/demo/cases", headers=staff).status_code == 422
+    assert client.delete("/api/demo/cases?confirm=reset-fictional-cases", headers=staff).status_code == 200
+    assert client.get("/api/cases", headers=staff).json() == []
+    with Session() as db:
+        assert db.get(Case, private_id) is not None

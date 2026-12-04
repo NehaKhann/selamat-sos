@@ -1,0 +1,196 @@
+[
+  {
+    "language_hint": "zh",
+    "caller_category": "flood",
+    "extracted_category": "flood",
+    "people": 3,
+    "battery": 2,
+    "source_evidence_count": 2,
+    "urgency": "red",
+    "rules": [
+      "Entrapment",
+      "Rising water"
+    ],
+    "location_supplied": false,
+    "bilingual": true,
+    "mode": "mock",
+    "duration_ms": 2.283,
+    "compact_fixture_bytes": 274
+  },
+  {
+    "language_hint": "ta",
+    "caller_category": "medical",
+    "extracted_category": null,
+    "people": null,
+    "battery": null,
+    "source_evidence_count": 0,
+    "urgency": "red",
+    "rules": [
+      "Breathing difficulty"
+    ],
+    "location_supplied": false,
+    "bilingual": false,
+    "mode": "fallback",
+    "duration_ms": 0.212,
+    "compact_fixture_bytes": 257
+  },
+  {
+    "language_hint": "ms",
+    "caller_category": "fire",
+    "extracted_category": null,
+    "people": null,
+    "battery": null,
+    "source_evidence_count": 0,
+    "urgency": "red",
+    "rules": [
+      "Active fire"
+    ],
+    "location_supplied": false,
+    "bilingual": false,
+    "mode": "fallback",
+    "duration_ms": 0.377,
+    "compact_fixture_bytes": 198
+  },
+  {
+    "language_hint": "en",
+    "caller_category": "accident",
+    "extracted_category": null,
+    "people": null,
+    "battery": null,
+    "source_evidence_count": 0,
+    "urgency": "unknown",
+    "rules": [],
+    "location_supplied": false,
+    "bilingual": false,
+    "mode": "fallback",
+    "duration_ms": 0.367,
+    "compact_fixture_bytes": 215
+  },
+  {
+    "language_hint": "ms",
+    "caller_category": "flood",
+    "extracted_category": null,
+    "people": null,
+    "battery": null,
+    "source_evidence_count": 0,
+    "urgency": "red",
+    "rules": [
+      "Rising water",
+      "Entrapment"
+    ],
+    "location_supplied": false,
+    "bilingual": false,
+    "mode": "fallback",
+    "duration_ms": 0.472,
+    "compact_fixture_bytes": 195
+  },
+  {
+    "language_hint": "en",
+    "caller_category": "other",
+    "extracted_category": null,
+    "people": null,
+    "battery": null,
+    "source_evidence_count": 0,
+    "urgency": "unknown",
+    "rules": [],
+    "location_supplied": false,
+    "bilingual": false,
+    "mode": "fallback",
+    "duration_ms": 0.358,
+    "compact_fixture_bytes": 182
+  },
+  {
+    "language_hint": "en",
+    "caller_category": "flood",
+    "extracted_category": null,
+    "people": null,
+    "battery": null,
+    "source_evidence_count": 0,
+    "urgency": "unknown",
+    "rules": [],
+    "location_supplied": false,
+    "bilingual": false,
+    "mode": "fallback",
+    "duration_ms": 0.151,
+    "compact_fixture_bytes": 169
+  },
+  {
+    "language_hint": "ms",
+    "caller_category": "flood",
+    "extracted_category": null,
+    "people": null,
+    "battery": null,
+    "source_evidence_count": 0,
+    "urgency": "red",
+    "rules": [
+      "Rising water"
+    ],
+    "location_supplied": false,
+    "bilingual": false,
+    "mode": "fallback",
+    "duration_ms": 0.169,
+    "compact_fixture_bytes": 167
+  },
+  {
+    "language_hint": "zh",
+    "caller_category": "flood",
+    "extracted_category": null,
+    "people": null,
+    "battery": null,
+    "source_evidence_count": 0,
+    "urgency": "red",
+    "rules": [
+      "Rising water"
+    ],
+    "location_supplied": false,
+    "bilingual": false,
+    "mode": "fallback",
+    "duration_ms": 0.079,
+    "compact_fixture_bytes": 169
+  },
+  {
+    "language_hint": "ta",
+    "caller_category": "medical",
+    "extracted_category": null,
+    "people": null,
+    "battery": null,
+    "source_evidence_count": 0,
+    "urgency": "unknown",
+    "rules": [],
+    "location_supplied": false,
+    "bilingual": false,
+    "mode": "fallback",
+    "duration_ms": 0.108,
+    "compact_fixture_bytes": 198
+  },
+  {
+    "language_hint": "en",
+    "caller_category": "medical",
+    "extracted_category": null,
+    "people": null,
+    "battery": null,
+    "source_evidence_count": 0,
+    "urgency": "unknown",
+    "rules": [],
+    "location_supplied": false,
+    "bilingual": false,
+    "mode": "fallback",
+    "duration_ms": 0.053,
+    "compact_fixture_bytes": 181
+  },
+  {
+    "language_hint": "en",
+    "caller_category": "other",
+    "extracted_category": null,
+    "people": null,
+    "battery": null,
+    "source_evidence_count": 0,
+    "urgency": "unknown",
+    "rules": [],
+    "location_supplied": false,
+    "bilingual": false,
+    "mode": "fallback",
+    "duration_ms": 0.103,
+    "compact_fixture_bytes": 168
+  }
+]
