@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useState, type FormEvent } from
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { Activity, LogOut, RefreshCw, ShieldCheck } from 'lucide-react'
 import { ApiError, base, categories, request, type Case, type Scenario } from './api'
-import { Intelligence, Location, Notice, usePoll } from './shared'
+import { attentionLabel, Intelligence, languageLabel, Location, Notice, usePoll } from './shared'
 const CaseMap=lazy(()=>import('./map'))
 const statuses={received:'Received by demo platform',acknowledged:'Demo dispatcher acknowledged',reviewing:'Demo dispatcher reviewing',dispatched:'Simulated dispatch',resolved:'Demo case resolved'}
 const allowed:Record<string,string[]>={received:['acknowledged','reviewing'],acknowledged:['reviewing','dispatched','resolved'],reviewing:['dispatched','resolved'],dispatched:['resolved'],resolved:[]}
@@ -52,17 +52,17 @@ function Desk({token}:{token:string}){
   try{const record=await request<Case>('/api/demo/simulate/'+scenario,{token,method:'POST'});setSelected(record.id);refresh()}
   catch(e){setError(e instanceof Error?e.message:'Scenario failed.')}finally{setBusy(false)}
  }
- return <div className="stack"><Notice/><header className="split desk-title"><div><span className="eyebrow"><Activity size={17}/> SIMULATED DISPATCHER — DEMO ENVIRONMENT</span><h1>Command centre</h1><p className="muted">{data?.user.username||'Dispatcher'} · {networkError?'Connection interrupted':data?`Updated ${data.snapshot}`:'Connecting…'}</p></div>
+ return <div className="stack"><Notice/><header className="split desk-title"><div><span className="eyebrow"><Activity size={17}/> Simulated responder environment — not connected to real emergency services.</span><h1>SELAMAT SOS — Responder Console</h1><p className="muted">{data?.user.username||'Dispatcher'} · {networkError?'Connection interrupted':data?`Updated ${data.snapshot}`:'Connecting…'}</p></div>
  <div className="actions"><button className="button secondary" onClick={refresh}><RefreshCw size={17}/>Refresh</button><button className="button secondary" onClick={logout}><LogOut size={17}/>Log out</button></div></header>
  {networkError&&<p className="notice" role="alert">{networkError} <Link to="/dispatch/login">Sign in again</Link></p>}
- <section className="metrics" aria-label="Report counts">{Object.entries(data?.metrics||{}).map(([label,value])=><div className="panel" key={label}><p>{label.replaceAll('_',' ')}</p><strong>{value}</strong></div>)}</section>
+ <section className="metrics" aria-label="Report counts">{Object.entries(data?.metrics||{}).map(([label,value])=><div className="panel" key={label}><p>{label==='high_urgency'?'Urgent human review':label.replaceAll('_',' ')}</p><strong>{value}</strong></div>)}</section>
  <section className="panel split"><div><h2>Scenario simulator</h2><p className="muted">Inject a fictional exercise report into the queue.</p></div><div className="actions">
  <select aria-label="Fictional scenario" value={scenario} onChange={e=>setScenario(e.target.value)}><option value="">Choose scenario</option>{scenarios.map(item=><option key={item.id} value={item.id}>{item.id} · {item.category}</option>)}</select>
  <button className="button primary" disabled={!scenario||busy} onClick={()=>void simulate()}>Run exercise</button></div>{error&&<p role="alert">{error}</p>}</section>
  <div className="desk"><section className="panel stack"><h2>Case queue</h2><div className="filters">
- {Object.entries({status:Object.keys(statuses),category:categories,urgency:['red','orange','green','unknown'],language:['en','ms','zh','ta'],network:['stable','weak','offline','unknown']}).map(([field,options])=><label key={field}>{field}<select value={filters[field as keyof typeof filters]} onChange={e=>setFilters(value=>({...value,[field]:e.target.value}))}><option value="">All</option>{options.map(value=><option key={value}>{value}</option>)}</select></label>)}</div>
+ {Object.entries({status:Object.keys(statuses),category:categories,urgency:['red','orange','green','unknown'],language:['en','ms','zh','ta'],network:['stable','weak','offline','unknown']}).map(([field,options])=><label key={field}>{field==='urgency'?'Attention flag':field}<select value={filters[field as keyof typeof filters]} onChange={e=>setFilters(value=>({...value,[field]:e.target.value}))}><option value="">All</option>{options.map(value=><option key={value} value={value}>{field==='urgency'?attentionLabel(value):value}</option>)}</select></label>)}</div>
  {rows.length?rows.map(row=><button className="case-row" key={row.id} aria-pressed={active?.id===row.id} onClick={()=>setSelected(row.id)}>
- <strong>{row.reference} · {row.report.category}</strong><span>{statuses[row.status as keyof typeof statuses]}</span><span>Suggested {row.intelligence?.final_urgency||'unknown'} · {row.report.language||'unknown'} · {row.report.latitude==null?'No GPS':'GPS reported'}</span><span>{new Date(row.created_at).toLocaleTimeString()} · {row.report.battery_pct??row.intelligence?.battery_pct??'—'}% · {row.report.network||'unknown'}</span></button>):<p>{data?'No cases match the current filters.':'Waiting for case data…'}</p>}
+ <strong>{row.reference} · {row.report.category}</strong><span>{statuses[row.status as keyof typeof statuses]}</span><span>{attentionLabel(row.intelligence?.final_urgency)} · {languageLabel(row.intelligence?.source_language||row.report.language)} · {row.report.latitude==null?'No GPS':'GPS reported'}</span><span>{new Date(row.created_at).toLocaleTimeString()} · {row.report.battery_pct??row.intelligence?.battery_pct??'—'}% · {row.report.network==='unknown'?row.intelligence?.connectivity||'unknown':row.report.network||'unknown'}</span></button>):<p>{data?'No cases match the current filters.':'Waiting for case data…'}</p>}
  </section>{active&&<CaseDetail key={active.id} record={active} token={token} refresh={refresh}/>}</div></div>
 }
 
@@ -83,8 +83,8 @@ function CaseDetail({record,token,refresh}:{record:Case;token:string;refresh:()=
   }catch{setError('Private audio could not be loaded.')}
  }
  const data=record.intelligence
- return <div className="stack min"><section className="panel stack"><div className="split"><h2>{record.reference}</h2><span className="tag">{statuses[record.status as keyof typeof statuses]}</span></div>
- <p className="muted">AI mode: {data?.mode||'pending'} · Source language: {data?.source_language||record.report.language||'unknown'}</p>
+ return <div className="stack min"><header className="panel split"><h2>{record.reference}</h2><span className="tag">{statuses[record.status as keyof typeof statuses]}</span></header>
+ <Intelligence record={record}/><section className="panel stack">
  <h3>Original message</h3><p className="original">{record.report.text||'Voice-only report'}</p>
  {record.transcript&&<><h3>Original-language transcript</h3><p className="original">{record.transcript}</p></>}
  {record.has_audio&&(audio?<audio controls src={audio}/>:<button className="button secondary" onClick={()=>void recording()}>Load private audio</button>)}
@@ -92,7 +92,7 @@ function CaseDetail({record,token,refresh}:{record:Case;token:string;refresh:()=
  <Suspense fallback={<p>Loading map…</p>}><CaseMap record={record}/></Suspense>
  <p>People: {record.report.people_count??data?.people_count??'Unknown'} · Battery: {record.report.battery_pct??data?.battery_pct??'Unknown'} · Network: {record.report.network||'Unknown'}</p>
  {data?.missing_information?.length?<p>Missing information: {data.missing_information.join(', ')}</p>:null}
- </section><Intelligence record={record}/>
+ </section>
  <section className="panel stack"><h2>Human review</h2><p className="muted">Simulation only. Suggested agency: {data?.recommended_agency||'Unknown'}</p>
  <label>Agency<select value={agency} onChange={e=>setAgency(e.target.value)}>{['Unknown','Bomba','PDRM','KKM/Ambulance','APM','NADMA','Other'].map(item=><option key={item}>{item}</option>)}</select></label>
  <label>Dispatcher notes<textarea rows={3} value={notes} maxLength={1200} onChange={e=>setNotes(e.target.value)}/></label><div className="actions"><button className="button secondary" disabled={busy} onClick={()=>void change()}>Save review notes</button>

@@ -25,6 +25,9 @@ for language, category, message in samples:
     results.append({
         "language_hint": language, "caller_category": category, "extracted_category": analysis.get("emergency_type"),
         "people": analysis.get("people_count"), "battery": analysis.get("battery_pct"),
+        "trapped": analysis.get("trapped_count"), "hazards": analysis.get("hazards", []),
+        "entrapment": analysis.get("entrapment"), "connectivity": analysis.get("connectivity"),
+        "injuries": analysis.get("injuries"), "coordinates_inferred": False,
         "source_evidence_count": len(analysis.get("evidence", [])), "urgency": analysis["final_urgency"],
         "rules": [item["rule"] for item in analysis["triggered_rules"]], "location_supplied": False,
         "bilingual": bool(analysis.get("summary_en") and analysis.get("summary_ms")),

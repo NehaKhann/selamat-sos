@@ -14,7 +14,7 @@ The [release report](FINAL_RELEASE_REPORT.md) records SQLite, frontend/backend c
 
 The executable handover checkpoint is `52e44a7a5c4fdc14303b73346c7156b10d763b4e`. A fresh local Git clone installed both dependency sets, migrated a new SQLite database, seeded six fictional cases, started both services through the scripts, and passed the complete Chrome caller-to-dispatcher rehearsal. The stop script closed only its two tracked processes. Another local run passed 21 backend tests, 4 frontend tests and all 4 Chrome cases. The clean install reported a moderate [i18next advisory](https://github.com/advisories/GHSA-6jcc-5g8w-32mx). It remains pinned for this release, and the production security status is unverified.
 
-The release tag is `v1.0.0-hackathon`. Use `git rev-parse v1.0.0-hackathon^{commit}` to resolve the tagged commit including this handover record. The local backup is `SELAMAT-SOS-HACKATHON-RELEASE.zip` in the project root. It is generated from tracked source and excluded from Git. See the repository Actions tab for remote CI runs. Windows automation was exercised. POSIX startup scripts and Docker execution are deferred.
+The release tag is `v1.0.1-hackathon`. Use `git rev-parse v1.0.1-hackathon^{commit}` to resolve the tagged commit including this handover record. The local backup is `SELAMAT-SOS-HACKATHON-RELEASE.zip` in the project root. It is generated from tracked source and excluded from Git. See the repository Actions tab for remote CI runs. Windows automation was exercised. POSIX startup scripts and Docker execution are deferred.
 
 ## Presentation checklist
 
@@ -23,3 +23,16 @@ The release tag is `v1.0.0-hackathon`. Use `git rev-parse v1.0.0-hackathon^{comm
 - [ ] Confirm rollback to SQLite mock mode and locate the backup ZIP.
 - [ ] Keep credentials local. Test the verified offline workflow and screen sharing.
 - [ ] Present only verified claims. For a real emergency in Malaysia, call 999.
+
+## Final product positioning
+
+**SELAMAT SOS — AI-Powered Emergency Communication Bridge**
+
+**Every language. Every second. Every life matters.**
+Breaking language and location barriers when every second matters.
+
+Traditional translation translates what someone says. SELAMAT SOS extracts what a responder needs to know.
+
+The Emergency Information Extraction Engine (EIEE) turns unstructured multilingual voice or text into structured, location-aware English and Bahasa Melayu information for human review. The primary track is **Inclusive Services & Language Accessibility**, with secondary relevance to **Climate Resilience & Circular Cities**. The anonymized Malaysian flood experience motivates the project, and the intake covers floods, fires, road accidents, medical emergencies, crime and other emergencies.
+
+Attention flags support human interpretation and never trigger real dispatch. The mock exercise is explicitly labeled and live Groq requires verified credentials. Prototype — not connected to real emergency services. In a real emergency, call 999.

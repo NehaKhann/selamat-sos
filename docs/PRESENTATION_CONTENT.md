@@ -16,3 +16,18 @@ Use slides 1–8 for the three-minute core pitch and keep the rest for questions
 | 10. Appendix · Adaptive clarification | Known GPS suppresses location question; low battery limits optional questions. [Browser capture](release-screenshots/04-fictional-location.png) | Explain unknowns and Skip. |
 | 11. Appendix · Performance | Receipt 75–93 ms and reconnect-to-dispatcher visibility 2,510–2,646 ms in three local runs. [Browser capture](release-screenshots/10-survival-mode.png) | Local timings only; see the release report. |
 | 12. Appendix · Impact and roadmap | Potential for clearer communication. Next steps are language review, handset testing, live validation and stakeholder engagement. [Browser capture](release-screenshots/03-voice-controls.png) | No official integration or impact evaluation. |
+
+## Final product positioning
+
+**SELAMAT SOS — AI-Powered Emergency Communication Bridge**
+
+**Every language. Every second. Every life matters.**
+Breaking language and location barriers when every second matters.
+
+Traditional translation translates what someone says. SELAMAT SOS extracts what a responder needs to know.
+
+The Emergency Information Extraction Engine (EIEE) turns unstructured multilingual voice or text into structured, location-aware English and Bahasa Melayu information for human review. The primary track is **Inclusive Services & Language Accessibility**, with secondary relevance to **Climate Resilience & Circular Cities**. The anonymized Malaysian flood experience motivates the project, and the intake covers floods, fires, road accidents, medical emergencies, crime and other emergencies.
+
+Attention flags support human interpretation and never trigger real dispatch. The mock exercise is explicitly labeled and live Groq requires verified credentials. Prototype — not connected to real emergency services. In a real emergency, call 999.
+
+In the core deck, call the flagship engine EIEE. Show the simple caller screen, the original Mandarin text, separate affected and trapped counts, the bilingual summaries and the human-review attention flag. Use flood as the founding story and mention the other categories.

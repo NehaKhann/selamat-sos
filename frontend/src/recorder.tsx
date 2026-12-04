@@ -12,7 +12,7 @@ export function Recorder({change,audio,onBusy}:{change:(value:Blob|undefined)=>v
  useEffect(()=>{if(!recording)return;const timer=window.setInterval(()=>setSeconds(value=>value+1),1000);return()=>window.clearInterval(timer)},[recording])
  function stop(){if(machine.current?.state==='recording')machine.current.stop()}
  async function start(){
-  setWaiting(true);setFailed(false);onBusy(true)
+  setWaiting(true);setFailed(false);onBusy(true);change(undefined)
   try {
    const type=['audio/webm;codecs=opus','audio/ogg;codecs=opus','audio/mp4'].find(item=>MediaRecorder.isTypeSupported(item))
    if(!type) throw new Error('No compatible format')
@@ -30,7 +30,7 @@ export function Recorder({change,audio,onBusy}:{change:(value:Blob|undefined)=>v
   finally{if(active.current)setWaiting(false)}
  }
  return <div className="record"><p>{t('voice')}</p><div className="actions">
- {recording?<button type="button" className="button secondary" onClick={stop}><Square size={16}/>{t('stop')} · {seconds}s</button>:<button type="button" className="button secondary" disabled={waiting} onClick={()=>void start()}><Mic size={18}/>{t('start')}</button>}
+ {recording?<button type="button" className="button sos-mic" onClick={stop}><Square size={20} aria-hidden="true"/>{t('stop')} · {seconds}s</button>:<button type="button" className="button sos-mic" aria-label={t('start')} disabled={waiting} onClick={()=>void start()}><Mic size={32} aria-hidden="true"/><strong>SOS</strong><span>{t('start')}</span></button>}
  {audio&&!recording&&<button type="button" className="button secondary" onClick={()=>change(undefined)}><Trash2 size={17}/>{t('remove')}</button>}</div>
  {url&&<audio controls src={url}/>} {failed&&<p role="alert">{t('audioError')}</p>}</div>
 }

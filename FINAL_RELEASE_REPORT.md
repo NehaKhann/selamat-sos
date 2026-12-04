@@ -87,3 +87,12 @@ The Vercel configuration contains the SPA route rewrites and conservative respon
 - [ ] Owner configures a private demo password and completes the walkthrough on the competition laptop.
 - [ ] If authorized, verify live Groq and hosted services separately before presenting them as available.
 - [ ] Attach selected screenshots, [pitch](docs/PITCH.md) and release report to the submission. Disclose the 4 December development work and mock evaluation scope.
+
+## 5 December 2026 refinement verification
+
+- Backend Ruff passed and Pytest passed 22 tests. The scratch SQLite database migrated with Alembic.
+- Frontend ESLint and TypeScript checks passed. Vitest passed 4 tests. The Vite production build succeeded with dependency directive warnings from Lucide.
+- Playwright passed 4 of 4 scenarios in 16.4 seconds using the local fictional environment. Coverage included the Mandarin caller journey, bilingual EIEE output, authenticated console, simulated status, map, offline reconnect, retry, recording controls with a synthetic sample, location denial, emulated GPS and adaptive clarification.
+- The measured browser journey took 47 ms from caller action to receipt, 70 ms to bilingual display, 297 ms from responder sign-in to case visibility and 2,558 ms from reconnect to case visibility. Mock backend analysis recorded 0 ms at millisecond resolution. These are single local observations.
+- The evaluation ran 12 fictional cases. Groq was unconfigured, so live AI and voice transcription remain unverified. The Mandarin demonstration used the labelled mock fixture.
+- See the [screenshot index](docs/screenshots/INDEX.md) for 15 browser captures from this run.

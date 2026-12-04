@@ -10,6 +10,8 @@ export type Analysis = {
   mode: string; warning?: string; summary_en?: string; summary_ms?: string; translated_en?: string; translated_ms?: string
   final_urgency: string; ai_urgency: string; final_urgency_reason?: string; model?: string; duration_ms:number; source_language?:string;
   communication_constraints?:string[];
+  emergency_type?:string; situation?:string; trapped_count?:number; entrapment?:string; injuries?:string;
+  children?:boolean; elderly?:boolean; mobility_constraints?:string; connectivity?:string; location_clues?:string[];
   recommended_agency?:string; people_count?:number; battery_pct?:number; missing_information?:string[]; hazards?:string[];
   evidence?:{field:string;value:string;source_excerpt:string}[]; triggered_rules:{rule:string;excerpt:string}[];
   clarifications:{field:string;question:string;why:string}[]

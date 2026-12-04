@@ -2,7 +2,7 @@
 
 ## 60 seconds
 
-A caller trapped in a vehicle during a flood may have a working phone and still struggle to communicate. They may speak a different language from the operator, know only a general area, and have little battery left. SELAMAT SOS is a prototype that helps the caller gather and communicate those details. A human reviewer sees the original report, optional device coordinates, bilingual drafts where available and the reasons behind suggested urgency. In Survival Mode, a short text report can be prepared offline and clearly stays unsent until acknowledged by the demo platform.
+A caller trapped in a vehicle during a flood may have a working phone and still struggle to communicate. They may speak a different language from the operator, know only a general area, and have little battery left. SELAMAT SOS is a prototype that helps the caller gather and communicate those details. A human reviewer sees the original report, optional device coordinates, bilingual drafts where available and the reasons behind suggested review attention. In Survival Mode, a short text report can be prepared offline and clearly stays unsent until acknowledged by the demo platform.
 
 ## Three minutes
 
@@ -29,3 +29,16 @@ Use the first minute for the anonymized flood scenario and language barrier. Use
 ## Audited delivery evidence
 
 The local workflow passed 20 API tests, 4 frontend tests and 3 browser tests. This evidence covers simulated workflows and the mock/fallback demonstration. It does not validate external translation quality or emergency outcomes.
+
+## Final product positioning
+
+**SELAMAT SOS — AI-Powered Emergency Communication Bridge**
+
+**Every language. Every second. Every life matters.**
+Breaking language and location barriers when every second matters.
+
+Traditional translation translates what someone says. SELAMAT SOS extracts what a responder needs to know.
+
+The Emergency Information Extraction Engine (EIEE) turns unstructured multilingual voice or text into structured, location-aware English and Bahasa Melayu information for human review. The primary track is **Inclusive Services & Language Accessibility**, with secondary relevance to **Climate Resilience & Circular Cities**. The anonymized Malaysian flood experience motivates the project, and the intake covers floods, fires, road accidents, medical emergencies, crime and other emergencies.
+
+Attention flags support human interpretation and never trigger real dispatch. The mock exercise is explicitly labeled and live Groq requires verified credentials. Prototype — not connected to real emergency services. In a real emergency, call 999.

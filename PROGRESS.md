@@ -9,3 +9,7 @@ P0 local mock workflow has been exercised. Hosted Neon, paid or free account mod
 ## Independent re-verification on 4 December 2026
 
 Confirmed the core flow in a fresh SQLite database, including restart persistence. Fixed recovery and evidence handling, transient offline retry, localization gaps and recording/form lifecycle issues. The sample still uses labeled mock output. See REQUIREMENTS_AUDIT.md and TEST_RESULTS.md.
+
+## 5 December 2026 refinement
+
+Updated the mobile SOS flow, EIEE evidence display and Responder Console. See [test results](TEST_RESULTS.md) for the final browser run and live Groq limitation.

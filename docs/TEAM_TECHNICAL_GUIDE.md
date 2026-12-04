@@ -23,3 +23,18 @@ flowchart LR
 | Deployment | Vite serves the static frontend; FastAPI runs migrations against configured database. See [deployment](DEPLOYMENT.md), [config](../backend/app/config.py) and [security](SECURITY.md). |
 
 Judges may ask whether an emergency service receives the report, whether GPS proves a position, or whether offline means delivered. The answer to each is no. The reviewer sees a simulated receipt, reported coordinates with uncertainty, and a clearly unsent local queue. [More judge questions](JUDGES_QA.md)
+
+## Final product positioning
+
+**SELAMAT SOS — AI-Powered Emergency Communication Bridge**
+
+**Every language. Every second. Every life matters.**
+Breaking language and location barriers when every second matters.
+
+Traditional translation translates what someone says. SELAMAT SOS extracts what a responder needs to know.
+
+The Emergency Information Extraction Engine (EIEE) turns unstructured multilingual voice or text into structured, location-aware English and Bahasa Melayu information for human review. The primary track is **Inclusive Services & Language Accessibility**, with secondary relevance to **Climate Resilience & Circular Cities**. The anonymized Malaysian flood experience motivates the project, and the intake covers floods, fires, road accidents, medical emergencies, crime and other emergencies.
+
+Attention flags support human interpretation and never trigger real dispatch. The mock exercise is explicitly labeled and live Groq requires verified credentials. Prototype — not connected to real emergency services. In a real emergency, call 999.
+
+The EIEE uses speech-to-text where configured, then language detection, field extraction, English and Bahasa Melayu drafts, validation and evidence. Counts and sensitive optional structured fields require associated excerpts. Caller-supplied location is separate from model location clues.

@@ -15,7 +15,7 @@ type Coords=Pick<Report,'latitude'|'longitude'|'accuracy_m'|'location_timestamp'
 export function Caller(){
  const {t,i18n}=useTranslation();const navigate=useNavigate();const route=useLocation()
  const scenario=route.state as Scenario|undefined
- const [category,setCategory]=useState<Category>(scenario?.category||'flood')
+ const [category,setCategory]=useState<Category>(scenario?.category||'other')
  const [text,setText]=useState(scenario?.text||'');const [audio,setAudio]=useState<Blob>();const [audioConsent,setAudioConsent]=useState(false)
  const [audioBusy,setAudioBusy]=useState(false);const [queueBusy,setQueueBusy]=useState(false)
  const [location,setLocation]=useState<Coords>();const [locating,setLocating]=useState(false);const [gpsError,setGpsError]=useState(false)
@@ -95,8 +95,13 @@ export function Caller(){
   }catch(e){setError(e instanceof ApiError&&i18n.resolvedLanguage==='en'?e.message:t('submitError'))}
   finally{setWorking(false)}
  }
- return <div className="caller"><div className="hero"><div><span className="eyebrow"><Radio size={16}/> EMERGENCY COMMUNICATION BRIDGE</span><h1>{t('help')}</h1><p>{t('tagline')}</p></div><Call999/></div>
+ return <div className="caller"><div className="hero"><div><span className="eyebrow"><Radio size={16}/> AI-POWERED EMERGENCY COMMUNICATION BRIDGE</span><h1>{t('help')}</h1><p className="brand-slogan">Every language. Every second. Every life matters.</p><p>{t('tagline')}</p></div><Call999/></div>
   <Notice/>
+  {!review&&!survival&&<Recorder change={value=>{setAudio(value);if(!value)setAudioConsent(false)}} audio={audio} onBusy={setAudioBusy}/>}
+  <div className="language-pills" role="group" aria-label={t('language')}>
+   {([['ms','Bahasa Melayu'],['en','English'],['zh','中文'],['ta','தமிழ்']] as const).map(([code,label])=>
+    <button type="button" key={code} lang={code} aria-pressed={i18n.resolvedLanguage===code} onClick={()=>void i18n.changeLanguage(code)}>{label}</button>)}
+  </div>
   {constrained&&!survival&&<p className="low" role="status"><SignalLow size={18}/>{t('compact')} · {t('survival')}</p>}
   <section className="panel mode"><div><h2>{t('survival')}</h2><p className="muted">{t('compact')}</p></div><label className="switch"><input type="checkbox" role="switch" aria-label={t('survival')} checked={survival} disabled={review||audioBusy} onChange={e=>setSurvival(e.target.checked)}/><span aria-hidden="true"/></label></section>
   {review?<section className="panel stack"><div className="split"><h2>{t('review')}</h2><button className="button secondary" onClick={()=>setReview(false)} disabled={working}>{t('edit')}</button></div>
@@ -108,17 +113,19 @@ export function Caller(){
    {(survival||offline)&&(!audio||survival)&&<label className="check"><input type="checkbox" checked={allowQueue} onChange={e=>setAllowQueue(e.target.checked)}/>{t('saveOffline')}</label>}
    <button className="button primary" disabled={!consent||working} onClick={()=>void submit()}>{working?t('preparing'):t('send')}</button><Share report={preview}/>
   </section>:<form className="panel stack" onSubmit={verify}>
-   <fieldset><legend>{t('category')}</legend><div className="category-grid">{categories.map((item,index)=>{const Icon=icons[index];return <button type="button" key={item} aria-pressed={category===item} onClick={()=>setCategory(item)}><Icon size={22} aria-hidden="true"/>{t(item)}</button>})}</div></fieldset>
+   {!survival&&audio&&<label className="check"><input type="checkbox" checked={audioConsent} onChange={e=>setAudioConsent(e.target.checked)}/>{t('audioConsent')}</label>}
    <label>{t('describe')}<textarea rows={4} value={text} onChange={e=>setText(e.target.value)} maxLength={1500} placeholder={t('fictional')}/></label>
-   {!survival&&<div className="stack"><label className="check"><input type="checkbox" checked={audioConsent} onChange={e=>{setAudioConsent(e.target.checked);if(!e.target.checked){setAudio(undefined);setAudioBusy(false)}}}/>{t('audioConsent')}</label>{audioConsent&&<Recorder change={setAudio} audio={audio} onBusy={setAudioBusy}/>}</div>}
-   <div className="actions"><button type="button" className="button secondary" disabled={locating} onClick={capture}><MapPin size={19}/>{t('gps')}</button>
+   <div className="actions"><button type="button" className="button location-action" disabled={locating} onClick={capture}><MapPin size={19}/>{t('gps')}</button>
     {scenario&&<button type="button" className="button secondary" onClick={()=>setLocation({latitude:3.057,longitude:101.7,location_timestamp:new Date().toISOString(),location_source:'fictional'})}>Use fictional training coordinates</button>}</div>
    {gpsError&&<p role="alert">{t('gpsError')}</p>}
    {location&&<><Location report={preview}/><button type="button" className="button secondary" onClick={()=>setLocation(undefined)}>{t('delete')} · {t('gpsCaptured')}</button></>}
    <label>{t('manual')}<input value={manual} onChange={e=>setManual(e.target.value)} maxLength={180}/></label>
+   <details><summary>{t('more')} · {t(category)}</summary><div className="stack">
+   <fieldset><legend>{t('category')}</legend><div className="category-grid">{categories.map((item,index)=>{const Icon=icons[index];return <button type="button" key={item} aria-pressed={category===item} onClick={()=>setCategory(item)}><Icon size={22} aria-hidden="true"/>{t(item)}</button>})}</div></fieldset>
    <div className="columns three"><label>{t('people')}<input inputMode="numeric" value={people} onChange={e=>setPeople(e.target.value)}/></label><label>{t('battery')}<input inputMode="numeric" value={battery} onChange={e=>setBattery(e.target.value)}/></label>
    <label>{t('network')}<select value={network} onChange={e=>setNetwork(e.target.value)}>{['unknown','stable','weak','offline'].map(value=><option key={value} value={value}>{t(value)}</option>)}</select></label></div>
-   {!survival&&<details><summary>{t('more')}</summary><div className="columns">{optional.map(key=><label key={key}>{t(labels[key])}<select value={details[key]==null?'':String(details[key])} onChange={e=>setDetails(value=>({...value,[key]:e.target.value===''?undefined:e.target.value==='true'}))}><option value="">{t('unknown')}</option><option value="true">{t('yes')}</option><option value="false">{t('no')}</option></select></label>)}</div></details>}
+   {!survival&&<div className="columns">{optional.map(key=><label key={key}>{t(labels[key])}<select value={details[key]==null?'':String(details[key])} onChange={e=>setDetails(value=>({...value,[key]:e.target.value===''?undefined:e.target.value==='true'}))}><option value="">{t('unknown')}</option><option value="true">{t('yes')}</option><option value="false">{t('no')}</option></select></label>)}</div>}
+   </div></details>
    <button className="button primary" type="submit" disabled={audioBusy||locating}>{t('review')}</button>
   </form>}
   {error&&<p className="notice" role="alert">{error}</p>}

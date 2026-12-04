@@ -28,3 +28,20 @@ See [TEST_RESULTS.md](TEST_RESULTS.md), [evaluation.json](docs/evaluation.json),
 ## Independent audit status
 
 The essential mock/fallback MVP passed from a fresh database, including caller status polling, offline reconnect and restart persistence. Read [the requirement matrix](REQUIREMENTS_AUDIT.md) before presenting external capabilities. Live Groq, Neon, hosted deployment and owner manual verification still require their own evidence.
+
+## Final product positioning
+
+**SELAMAT SOS — AI-Powered Emergency Communication Bridge**
+
+**Every language. Every second. Every life matters.**
+Breaking language and location barriers when every second matters.
+
+Traditional translation translates what someone says. SELAMAT SOS extracts what a responder needs to know.
+
+The Emergency Information Extraction Engine (EIEE) turns unstructured multilingual voice or text into structured, location-aware English and Bahasa Melayu information for human review. The primary track is **Inclusive Services & Language Accessibility**, with secondary relevance to **Climate Resilience & Circular Cities**. The anonymized Malaysian flood experience motivates the project, and the intake covers floods, fires, road accidents, medical emergencies, crime and other emergencies.
+
+Attention flags support human interpretation and never trigger real dispatch. The mock exercise is explicitly labeled and live Groq requires verified credentials. Prototype — not connected to real emergency services. In a real emergency, call 999.
+
+## 5 December 2026 refinement
+
+Use [START_HERE.md](START_HERE.md) to run the local demo. The [release report](FINAL_RELEASE_REPORT.md) records the final verification and the [screenshot index](docs/screenshots/INDEX.md) links the revised caller and responder journeys.

@@ -159,6 +159,19 @@ def test_count_requires_evidence_for_the_number():
     assert result.people_count is None and result.battery_pct == 2
 
 
+def test_trapped_count_is_not_taken_from_affected_count():
+    text = "Three people affected and two people are trapped."
+    output = {
+        "summary_en": "Draft", "summary_ms": "Draf", "translated_en": "Draft", "translated_ms": "Draf",
+        "trapped_count": 3,
+        "evidence": [{"field": "trapped_count", "value": "3", "source_excerpt": text}],
+    }
+    assert parse_output(json.dumps(output), text).trapped_count is None
+    output["trapped_count"] = 2
+    output["evidence"][0]["value"] = "2"
+    assert parse_output(json.dumps(output), text).trapped_count == 2
+
+
 def test_pending_case_is_recovered_once_and_unexpected_failure_is_safe(client, monkeypatch):
     result = client.post("/api/reports", json=report(), headers=caller)
     case_id = result.json()["id"]

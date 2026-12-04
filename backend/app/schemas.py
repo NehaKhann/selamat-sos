@@ -58,7 +58,14 @@ class Intelligence(Strict):
     urgency: Urgency = "unknown"
     urgency_reason: str = Field("Insufficient information.", max_length=480)
     people_count: int | None = Field(None, ge=0, le=1000)
+    trapped_count: int | None = Field(None, ge=0, le=1000)
     battery_pct: int | None = Field(None, ge=0, le=100)
+    situation: str | None = Field(None, max_length=350)
+    entrapment: Literal["vehicle", "building", "other"] | None = None
+    children: bool | None = None
+    elderly: bool | None = None
+    mobility_constraints: str | None = Field(None, max_length=250)
+    connectivity: Literal["stable", "weak", "offline"] | None = None
     injuries: str | None = Field(None, max_length=250)
     hazards: list[str] = Field(default_factory=list, max_length=8)
     vulnerable_people: str | None = Field(None, max_length=250)

@@ -67,3 +67,16 @@ See [configuration and deployment](docs/DEPLOYMENT.md), [manual test guide](docs
 ## Independent QA audit
 
 The core local flow passed on a fresh SQLite database. See [requirements audit](REQUIREMENTS_AUDIT.md) for feature status and [test results](TEST_RESULTS.md) for the latest checks. Consent-based offline retry covers transient network and server failures. The Mandarin sample remains an explicitly labeled mock.
+
+## Final product positioning
+
+**SELAMAT SOS — AI-Powered Emergency Communication Bridge**
+
+**Every language. Every second. Every life matters.**
+Breaking language and location barriers when every second matters.
+
+Traditional translation translates what someone says. SELAMAT SOS extracts what a responder needs to know.
+
+The Emergency Information Extraction Engine (EIEE) turns unstructured multilingual voice or text into structured, location-aware English and Bahasa Melayu information for human review. The primary track is **Inclusive Services & Language Accessibility**, with secondary relevance to **Climate Resilience & Circular Cities**. The anonymized Malaysian flood experience motivates the project, and the intake covers floods, fires, road accidents, medical emergencies, crime and other emergencies.
+
+Attention flags support human interpretation and never trigger real dispatch. The mock exercise is explicitly labeled and live Groq requires verified credentials. Prototype — not connected to real emergency services. In a real emergency, call 999.

@@ -2336,3 +2336,18 @@ Prioritize a working end-to-end MVP.
 Deliver SELAMAT SOS as a polished, reliable, honest and competition-ready hackathon prototype.
 
 BEGIN PHASE 00 NOW AND CONTINUE THROUGH PHASE 06.
+
+## Final product positioning
+
+**SELAMAT SOS — AI-Powered Emergency Communication Bridge**
+
+**Every language. Every second. Every life matters.**
+Breaking language and location barriers when every second matters.
+
+Traditional translation translates what someone says. SELAMAT SOS extracts what a responder needs to know.
+
+The Emergency Information Extraction Engine (EIEE) turns unstructured multilingual voice or text into structured, location-aware English and Bahasa Melayu information for human review. The primary track is **Inclusive Services & Language Accessibility**, with secondary relevance to **Climate Resilience & Circular Cities**. The anonymized Malaysian flood experience motivates the project, and the intake covers floods, fires, road accidents, medical emergencies, crime and other emergencies.
+
+Attention flags support human interpretation and never trigger real dispatch. The mock exercise is explicitly labeled and live Groq requires verified credentials. Prototype — not connected to real emergency services. In a real emergency, call 999.
+
+This refinement section supersedes earlier naming and user-facing urgency language. Previous requirements and historical verification remain as recorded.

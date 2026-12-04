@@ -14,3 +14,18 @@
 - **2:45–3:00, slide 8.** Close with “The prototype helps people communicate what they know while keeping uncertainty visible for a human reviewer. For a real emergency in Malaysia, call 999.”
 
 Do not claim clinical triage validation, guaranteed rescue, verified live Groq, guaranteed GPS, message delivery while offline, native-language accuracy or public deployment. [Slide visuals](PRESENTATION_CONTENT.md) · [Feature explanations](TEAM_TECHNICAL_GUIDE.md)
+
+## Final product positioning
+
+**SELAMAT SOS — AI-Powered Emergency Communication Bridge**
+
+**Every language. Every second. Every life matters.**
+Breaking language and location barriers when every second matters.
+
+Traditional translation translates what someone says. SELAMAT SOS extracts what a responder needs to know.
+
+The Emergency Information Extraction Engine (EIEE) turns unstructured multilingual voice or text into structured, location-aware English and Bahasa Melayu information for human review. The primary track is **Inclusive Services & Language Accessibility**, with secondary relevance to **Climate Resilience & Circular Cities**. The anonymized Malaysian flood experience motivates the project, and the intake covers floods, fires, road accidents, medical emergencies, crime and other emergencies.
+
+Attention flags support human interpretation and never trigger real dispatch. The mock exercise is explicitly labeled and live Groq requires verified credentials. Prototype — not connected to real emergency services. In a real emergency, call 999.
+
+Suggested transition: “The engine extracts structured information a human can review. The red flag tells the responder what to read sooner and shows why.” The microphone button neither calls nor submits.

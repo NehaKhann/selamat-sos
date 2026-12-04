@@ -10,7 +10,7 @@ export function Layout({children}:{children:ReactNode}){
  const {t,i18n}=useTranslation()
  return <><a className="skip" href="#main">Skip to content</a><header className="top"><div className="wrap nav">
   <Link className="brand" to="/"><img src="/mark.svg" width="40" height="40" alt=""/><strong>SELAMAT <span>SOS</span></strong></Link>
-  <nav aria-label="Product"><Link to="/demo">Demo</Link><Link to="/about">About</Link><Link to="/dispatch">Dispatcher</Link></nav>
+  <nav aria-label="Product"><Link to="/demo">Demo</Link><Link to="/about">About</Link><Link to="/dispatch">Responder</Link></nav>
   <select className="language" aria-label={t('language')} value={i18n.resolvedLanguage||'en'} onChange={e=>void i18n.changeLanguage(e.target.value)}>
    <option value="en">English</option><option value="ms">Bahasa Melayu</option><option value="zh">简体中文</option><option value="ta">தமிழ்</option>
   </select></div></header><main id="main" className="wrap">{children}</main><footer className="wrap footer"><span>SELAMAT SOS · Malaysia AI Hackathon 2026 prototype</span><Call999/></footer></>
@@ -23,17 +23,52 @@ export function Location({report}:{report:Report}){
  <div className="actions"><a className="button secondary" target="_blank" rel="noreferrer" href={`https://www.google.com/maps?q=${encodeURIComponent(coordinates)}`}>{t('map')}</a>
  <a className="button secondary" target="_blank" rel="noreferrer" href={`https://www.openstreetmap.org/?mlat=${report.latitude}&mlon=${report.longitude}#map=16/${report.latitude}/${report.longitude}`}>OpenStreetMap</a><button type="button" className="button secondary" onClick={()=>void navigator.clipboard?.writeText(coordinates).catch(()=>{})}>{t('coords')}</button></div></div>
 }
+export function attentionLabel(level?:string){
+ return ({red:'Urgent human review',orange:'Priority review suggested',green:'Standard review',unknown:'Insufficient information'} as Record<string,string>)[level||'unknown']||'Insufficient information'
+}
+const languageNames:Record<string,string>={en:'English',ms:'Bahasa Melayu',zh:'Mandarin',ta:'Tamil'}
+export const languageLabel=(code?:string)=>code ? languageNames[code]||code : 'Unknown'
+
 export function Intelligence({record}:{record:Case}){
  const {t}=useTranslation()
  const data=record.intelligence
  const modeLabels:Record<string,string>={mock:'Mock · fictional exercise',fallback:'Local rules · no translation',live:'Live Groq · unverified',live_failed:'Live Groq unavailable',analysis_failed:'Analysis failed'}
- return <section className="panel"><div className="split"><h2>{t('intelligence')}</h2><span className="tag">{data ? modeLabels[data.mode] ?? t('failed') : t('processing')}</span></div>
+ const report=record.report
+ const unknown=t('unknown')
+ function sourced(reported: number|string|boolean|null|undefined, extracted: number|string|boolean|null|undefined, unit=''){
+  const value=reported??extracted
+  if(value==null)return unknown
+  const label=typeof value==='boolean'?t(value?'yes':'no'):String(value)+unit
+  return label+(reported!=null?' · caller supplied':' · extracted')
+ }
+ const fields=[
+  ['Source language',data?.source_language?languageLabel(data.source_language)+' · extracted':report.language?languageLabel(report.language)+' · caller selection':unknown],
+  ['Category',sourced(report.category,data?.emergency_type)],
+  ['People affected',sourced(report.people_count,data?.people_count)],
+  ['People trapped',sourced(null,data?.trapped_count)],
+  ['Entrapment',sourced(null,data?.entrapment)],
+  ['Injuries',sourced(report.injured,data?.injuries)],
+  ['Battery',sourced(report.battery_pct,data?.battery_pct,'%')],
+  ['Connectivity',sourced(report.network==='unknown'?null:report.network,data?.connectivity)],
+  ['Children',sourced(report.children,data?.children)],
+  ['Elderly people',sourced(report.elderly,data?.elderly)],
+  ['Mobility constraints',sourced(report.mobility_limitations,data?.mobility_constraints)],
+ ]
+ return <section className="panel"><div className="split"><h2>Emergency Information Extraction Engine (EIEE)</h2><span className="tag">{data ? modeLabels[data.mode] ?? t('failed') : t('processing')}</span></div>
  <p className="muted">{t('unverified')}</p>
  {data?.warning&&<p role="status">{data.warning}</p>}
  <div className="columns"><div><h3>English summary</h3><p>{data?.summary_en||'Unavailable'}</p></div><div lang="ms"><h3>Ringkasan Bahasa Melayu</h3><p>{data?.summary_ms||'Tidak tersedia'}</p></div></div>
  {data?.translated_en&&<details><summary>Read translations</summary><p>{data.translated_en}</p><p lang="ms">{data.translated_ms}</p></details>}
- <p className={'urgency '+(data?.final_urgency||'unknown')}>Suggested urgency: {data?.final_urgency||'unknown'} · Human review required</p>
+ <p className={'urgency '+(data?.final_urgency||'unknown')}><strong>{attentionLabel(data?.final_urgency)}</strong> · Advisory attention flag</p>
+ <p className="muted">A responder interprets this flag. Standard review does not establish safety.</p>
  {data?.final_urgency_reason&&<p>{data.final_urgency_reason}</p>}
+ <dl className="critical-fields" aria-label="Critical information">{fields.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+ {data?.emergency_type&&data.emergency_type!=='unknown'&&<p>Extracted category: {data.emergency_type}</p>}
+ {data?.situation&&<p>Extracted situation: {data.situation}</p>}
+ {data?.hazards?.length ? <p>Extracted hazards: {data.hazards.join(', ')}</p> : null}
+ {data?.location_clues?.length ? <p>Unverified location clues: {data.location_clues.join(', ')}</p> : null}
+ {data?.missing_information?.length ? <p>Missing information: {data.missing_information.join(', ')}</p> : null}
+ {data?.ai_urgency&&<details><summary>Model attention level before rules</summary>{attentionLabel(data.ai_urgency)}</details>}
  {data?.communication_constraints?.length ? <p className="muted">Unverified communication constraints: {data.communication_constraints.join(', ')}</p> : null}
  {data?.triggered_rules.map((item,index)=><p className="rule" key={index}>{item.rule} · “{item.excerpt}”</p>)}
  {data?.evidence?.length ? <details><summary>Evidence excerpts</summary>{data.evidence.map((item,index)=><p key={index}>{item.field}: {item.value} · “{item.source_excerpt}”</p>)}</details>:null}

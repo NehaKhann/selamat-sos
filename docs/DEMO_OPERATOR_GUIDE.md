@@ -13,3 +13,18 @@ Follow [START_HERE](../START_HERE.md) and confirm [health](http://127.0.0.1:8000
 The main input is in [quick reference](QUICK_START.md). Use live Groq only if the team tested its account, both models and its quota. In a supported live rehearsal, try fictional audio before the stage workflow and show the preserved transcript; switch to text if mic access fails. The exact Mandarin fixture reliably shows labeled mock English and Bahasa Melayu summaries, three occupants, a 2% battery, and red advisory urgency. Mock mode does not transcribe recordings.
 
 Screens: [caller](release-screenshots/01-caller-home-mobile.png), [bilingual receipt](release-screenshots/05-bilingual-confirmation.png), [dispatcher](release-screenshots/07-dispatch-dashboard-map-detail.png), [offline queue](release-screenshots/11-offline-queued.png). See the [operating manual](PRESENTATION_DAY_GUIDE.md) for recovery steps.
+
+## Final product positioning
+
+**SELAMAT SOS — AI-Powered Emergency Communication Bridge**
+
+**Every language. Every second. Every life matters.**
+Breaking language and location barriers when every second matters.
+
+Traditional translation translates what someone says. SELAMAT SOS extracts what a responder needs to know.
+
+The Emergency Information Extraction Engine (EIEE) turns unstructured multilingual voice or text into structured, location-aware English and Bahasa Melayu information for human review. The primary track is **Inclusive Services & Language Accessibility**, with secondary relevance to **Climate Resilience & Circular Cities**. The anonymized Malaysian flood experience motivates the project, and the intake covers floods, fires, road accidents, medical emergencies, crime and other emergencies.
+
+Attention flags support human interpretation and never trigger real dispatch. The mock exercise is explicitly labeled and live Groq requires verified credentials. Prototype — not connected to real emergency services. In a real emergency, call 999.
+
+The central red SOS button opens the microphone workflow only. Stop the recording, consent to audio storage if you include it, and then review and submit separately. Expand additional details to find emergency categories. The existing /dispatch route opens the Responder Console.

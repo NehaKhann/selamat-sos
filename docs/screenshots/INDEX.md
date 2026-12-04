@@ -20,3 +20,22 @@ All screenshots use fictional data. No screenshot is evidence of live AI. The ea
 | [Release 14-urgency-explanation.png](../release-screenshots/14-urgency-explanation.png) · [Earlier 14-urgency-explanation.png](14-urgency-explanation.png) | urgency explanation in the local exercise | 5 | Mock/demo environment |
 | [Release 15-active-recording.png](../release-screenshots/15-active-recording.png) · [Earlier 15-active-recording.png](15-active-recording.png) | synthetic active recording in the local exercise | 5 | Mock/demo environment |
 | [Release 16-interactive-map-popup.png](../release-screenshots/16-interactive-map-popup.png) | interactive map popup in the local exercise | 4 | Mock/demo environment |
+
+## 5 December 2026 refinement captures
+
+Recorded in the labelled fictional browser exercise.
+- [01-caller-home-mobile](../refinement-screenshots/01-caller-home-mobile.png)
+- [02-emergency-text](../refinement-screenshots/02-emergency-text.png)
+- [03-voice-controls](../refinement-screenshots/03-voice-controls.png)
+- [04-fictional-location](../refinement-screenshots/04-fictional-location.png)
+- [05-bilingual-confirmation](../refinement-screenshots/05-bilingual-confirmation.png)
+- [06-dispatch-login](../refinement-screenshots/06-dispatch-login.png)
+- [07-dispatch-dashboard-map-detail](../refinement-screenshots/07-dispatch-dashboard-map-detail.png)
+- [08-caller-simulated-status](../refinement-screenshots/08-caller-simulated-status.png)
+- [09-scenario-simulator](../refinement-screenshots/09-scenario-simulator.png)
+- [10-survival-mode](../refinement-screenshots/10-survival-mode.png)
+- [11-offline-queued](../refinement-screenshots/11-offline-queued.png)
+- [12-dispatch-map](../refinement-screenshots/12-dispatch-map.png)
+- [13-case-detail](../refinement-screenshots/13-case-detail.png)
+- [14-urgency-explanation](../refinement-screenshots/14-urgency-explanation.png)
+- [15-active-recording](../refinement-screenshots/15-active-recording.png)

@@ -31,3 +31,12 @@ To reproduce the browser run, use the production preview and configure SELAMAT_E
 | Source and secrets | Original specification preserved. No tracked .env or SQLite database. git diff --check passed. |
 
 Commands used Python modules ruff, pytest, alembic and uvicorn with the managed Windows interpreter, plus npm.cmd run lint, typecheck, test, build and test:e2e. The production preview and backend were bound to loopback. Audit screenshots went to ignored Playwright output. Owner manual sign-off is still pending.
+
+## 5 December 2026 refinement verification
+
+- Backend Ruff passed and Pytest passed 22 tests. The scratch SQLite database migrated with Alembic.
+- Frontend ESLint and TypeScript checks passed. Vitest passed 4 tests. The Vite production build succeeded with dependency directive warnings from Lucide.
+- Playwright passed 4 of 4 scenarios in 16.4 seconds using the local fictional environment. Coverage included the Mandarin caller journey, bilingual EIEE output, authenticated console, simulated status, map, offline reconnect, retry, recording controls with a synthetic sample, location denial, emulated GPS and adaptive clarification.
+- The measured browser journey took 47 ms from caller action to receipt, 70 ms to bilingual display, 297 ms from responder sign-in to case visibility and 2,558 ms from reconnect to case visibility. Mock backend analysis recorded 0 ms at millisecond resolution. These are single local observations.
+- The evaluation ran 12 fictional cases. Groq was unconfigured, so live AI and voice transcription remain unverified. The Mandarin demonstration used the labelled mock fixture.
+- See the [screenshot index](docs/screenshots/INDEX.md) for 15 browser captures from this run.
