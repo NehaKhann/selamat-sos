@@ -2,11 +2,13 @@ services:
   - type: web
     name: selamat-sos-api
     runtime: python
-    rootDir: SELAMAT-SOS/backend
+    rootDir: backend
     buildCommand: pip install -r requirements.txt
     startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT --no-access-log
     healthCheckPath: /api/health
     envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.13"
       - key: APP_ENV
         value: production
       - key: DATABASE_URL

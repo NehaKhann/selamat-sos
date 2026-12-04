@@ -16,3 +16,18 @@
 Screenshots were captured by the final Playwright test run in docs/screenshots. The first browser runs exposed locator issues, which were fixed and rerun. The UI also now labels chosen exercise coordinates separately from device coordinates and explains which text rules raised suggested urgency.
 
 To reproduce the browser run, use the production preview and configure SELAMAT_E2E_PASSWORD in the test terminal to match the running local demo dispatcher password. Use only a scratch fictional database as the workflow leaves demo rows. Run npm.cmd run test:e2e from frontend. The benchmark command from the backend environment is python -m scripts.evaluate with MOCK_AI=true.
+
+## Independent audit on 4 December 2026
+
+| Check | Observed result |
+| --- | --- |
+| Initial baseline | 18 backend tests passed before changes. The original Git tree was clean. |
+| Python lint and tests | Ruff passed, and 20 Pytest tests passed on migrated SQLite. Added evidence and interrupted analysis regressions. Starlette's httpx deprecation warning remains. |
+| Frontend lint, types, tests and build | ESLint and strict TypeScript passed. 4 Vitest tests passed. Vite production build passed. Initial JS/CSS measured 118.59/3.11 kB gzip. Third-party module directive warnings remain. |
+| Playwright | 3 tests passed on installed Chrome. Verified mock Mandarin reporting and bilingual result, simulated dispatch polling, offline reload and reconnect, synthetic audio and denied GPS, and an injected HTTP 503 followed by real API receipt with the same idempotency key. |
+| Local browser timing | In this run, submit-to-case was 114 ms, sign-in-to-matching-case 505 ms and reconnect-to-dispatcher visibility 2,580 ms. |
+| Migration, health and restart | Applied Alembic to a fresh scratch database. Stopped and restarted Uvicorn. A fresh dispatcher sign-in retrieved the same case with its simulated dispatch status preserved. |
+| Hosted and provider checks | No key or cloud database credentials configured. No live Groq, Neon or hosting request was performed. Vercel JSON parsed locally. |
+| Source and secrets | Original specification preserved. No tracked .env or SQLite database. git diff --check passed. |
+
+Commands used Python modules ruff, pytest, alembic and uvicorn with the managed Windows interpreter, plus npm.cmd run lint, typecheck, test, build and test:e2e. The production preview and backend were bound to loopback. Audit screenshots went to ignored Playwright output. Owner manual sign-off is still pending.

@@ -1,5 +1,9 @@
 # SELAMAT SOS handover
 
+## Final competition rehearsal
+
+The local mock demo passed all three Mandarin rehearsals on 4 December 2026. See [FINAL_RELEASE_REPORT.md](FINAL_RELEASE_REPORT.md) for exact startup, stage sequence, timings, screenshots, and the owner checklist. Live Groq, Neon, and public hosting remain unverified. The release screenshot set is under `docs/release-screenshots`.
+
 SELAMAT SOS is a fictional emergency communication exercise for Malaysia. Caller and dispatcher features run locally with SQLite. See [README.md](README.md) for architecture, native Windows commands and all routes. See [DEMO.md](docs/DEMO.md) for the exact sequence to demonstrate.
 
 ## Ready locally
@@ -20,3 +24,7 @@ SQLite, the mock Mandarin fixture, and the local deterministic rules were exerci
 - Refinements include fully localizing ancillary content, durable background processing, distributed authorization and rate limits, load testing and review by qualified translators and emergency-domain specialists.
 
 See [TEST_RESULTS.md](TEST_RESULTS.md), [evaluation.json](docs/evaluation.json), [screenshots](docs/screenshots), [security](docs/SECURITY.md), [manual testing](docs/TESTING.md) and [pitch](docs/PITCH.md). Owner tests await confirmation. Development began on 4 December 2026, before the stated event. Preserve that date and keep the prior project's work separate in any event disclosure.
+
+## Independent audit status
+
+The essential mock/fallback MVP passed from a fresh database, including caller status polling, offline reconnect and restart persistence. Read [the requirement matrix](REQUIREMENTS_AUDIT.md) before presenting external capabilities. Live Groq, Neon, hosted deployment and owner manual verification still require their own evidence.

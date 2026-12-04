@@ -17,9 +17,10 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import ValidationError
-from sqlalchemy import delete, select, text, update
+from sqlalchemy import delete, select, update
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm.exc import StaleDataError
+from starlette.concurrency import run_in_threadpool
 
 from .config import settings
 from .intelligence import process
@@ -69,6 +70,10 @@ async def lifespan(_app):
             else:
                 db.add(User(username=config.demo_dispatcher_username, password_hash=hasher.hash(config.demo_dispatcher_password)))
         db.execute(delete(Case).where(Case.is_demo.is_(True), Case.created_at < now() - timedelta(hours=config.data_retention_hours)))
+        db.execute(update(Case).where(
+            Case.is_demo.is_(True), Case.processing_status == "processing",
+            Case.updated_at < now() - timedelta(minutes=5),
+        ).values(processing_status="failed"))
     yield
 
 
@@ -141,7 +146,20 @@ def view(row, privileged=False):
 
 
 def finish_case(case_id, payload, audio, mime):
-    analysis = process(payload, audio, mime)
+    with Session.begin() as db:
+        claimed = db.execute(update(Case).where(
+            Case.id == case_id, Case.is_demo.is_(True), Case.processing_status == "pending",
+        ).values(processing_status="processing", updated_at=now()))
+        if claimed.rowcount != 1:
+            return
+    try:
+        analysis = process(payload, audio, mime)
+    except Exception:
+        analysis = {
+            "state": "failed", "mode": "analysis_failed", "transcript": None,
+            "warning": "Analysis could not complete. The original report is available for human review.",
+            "final_urgency": "unknown", "triggered_rules": [], "clarifications": [],
+        }
     with Session.begin() as db:
         db.execute(update(Case).where(Case.id == case_id, Case.is_demo.is_(True)).values(
             processing_status=analysis["state"], intelligence=analysis, transcript=analysis["transcript"], updated_at=now(),
@@ -165,7 +183,9 @@ def create_case(report, token, background, audio=None, mime=None, actor="caller"
             existing = db.scalar(demo_cases().where(Case.idempotency_key == str(report.idempotency_key)))
             if not existing or not hmac.compare_digest(existing.caller_access_token_hash, digest(token)) or existing.fingerprint != fingerprint:
                 raise HTTPException(409, "This submission cannot reuse the previous identifier.") from None
-            return JSONResponse(view(existing), status_code=200)
+            if existing.processing_status == "pending":
+                background.add_task(finish_case, existing.id, data, audio, mime)
+            return JSONResponse(view(existing), status_code=200, background=background)
         result = view(row)
         background.add_task(finish_case, row.id, data, audio, mime)
         return JSONResponse(result, status_code=201, background=background)
@@ -174,7 +194,7 @@ def create_case(report, token, background, audio=None, mime=None, actor="caller"
 @app.get("/api/health")
 def health():
     with Session() as db:
-        db.execute(text("SELECT 1"))
+        db.execute(select(Case.id).limit(1))
     return {"status": "ok", "demo": True, "mode": "mock/fallback" if config.mock_ai else ("live configured" if config.groq_api_key else "live unavailable")}
 
 
@@ -247,15 +267,17 @@ async def submit(request: Request, background: BackgroundTasks):
         raise HTTPException(422, "Enter text or add a recording.")
     if report.survival and len(report.model_dump_json(exclude_defaults=True, exclude_none=True).encode()) >= 1024:
         raise HTTPException(422, "Review the text to keep the Survival Mode payload under 1 KB.")
-    return create_case(report, token, background, audio, mime)
+    return await run_in_threadpool(create_case, report, token, background, audio, mime)
 
 
 @app.get("/api/reports/{case_id}/status")
-def caller_status(case_id: str, request: Request):
+def caller_status(case_id: str, request: Request, background: BackgroundTasks):
     with Session() as db:
         row = demo_case(db, case_id)
         if not row or not hmac.compare_digest(row.caller_access_token_hash, digest(bearer(request))):
             raise HTTPException(404, "Demo case unavailable.")
+        if row.processing_status == "pending":
+            background.add_task(finish_case, row.id, row.report, row.original_audio, row.audio_mime)
         return view(row)
 
 

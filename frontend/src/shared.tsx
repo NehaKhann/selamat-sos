@@ -21,13 +21,14 @@ export function Location({report}:{report:Report}){
  const coordinates=`${report.latitude.toFixed(5)}, ${report.longitude.toFixed(5)}`
  return <div><p>{t(report.location_source==='fictional'?'gpsFictional':'gpsCaptured')} · {coordinates}</p><p className="muted">{t('accuracy')} {accuracyLabel(report.accuracy_m)} {report.location_timestamp&&` · ${t('captured')} ${new Date(report.location_timestamp).toLocaleString()}`}</p>
  <div className="actions"><a className="button secondary" target="_blank" rel="noreferrer" href={`https://www.google.com/maps?q=${encodeURIComponent(coordinates)}`}>{t('map')}</a>
- <a className="button secondary" target="_blank" rel="noreferrer" href={`https://www.openstreetmap.org/?mlat=${report.latitude}&mlon=${report.longitude}#map=16/${report.latitude}/${report.longitude}`}>OpenStreetMap</a><button className="button secondary" onClick={()=>void navigator.clipboard?.writeText(coordinates)}>{t('coords')}</button></div></div>
+ <a className="button secondary" target="_blank" rel="noreferrer" href={`https://www.openstreetmap.org/?mlat=${report.latitude}&mlon=${report.longitude}#map=16/${report.latitude}/${report.longitude}`}>OpenStreetMap</a><button type="button" className="button secondary" onClick={()=>void navigator.clipboard?.writeText(coordinates).catch(()=>{})}>{t('coords')}</button></div></div>
 }
 export function Intelligence({record}:{record:Case}){
  const {t}=useTranslation()
  const data=record.intelligence
- return <section className="panel"><div className="split"><h2>Emergency intelligence</h2><span className="tag">{data?.mode||t('processing')}</span></div>
- <p className="muted">Unverified · human review required</p>
+ const modeLabels:Record<string,string>={mock:'Mock · fictional exercise',fallback:'Local rules · no translation',live:'Live Groq · unverified',live_failed:'Live Groq unavailable',analysis_failed:'Analysis failed'}
+ return <section className="panel"><div className="split"><h2>{t('intelligence')}</h2><span className="tag">{data ? modeLabels[data.mode] ?? t('failed') : t('processing')}</span></div>
+ <p className="muted">{t('unverified')}</p>
  {data?.warning&&<p role="status">{data.warning}</p>}
  <div className="columns"><div><h3>English summary</h3><p>{data?.summary_en||'Unavailable'}</p></div><div lang="ms"><h3>Ringkasan Bahasa Melayu</h3><p>{data?.summary_ms||'Tidak tersedia'}</p></div></div>
  {data?.translated_en&&<details><summary>Read translations</summary><p>{data.translated_en}</p><p lang="ms">{data.translated_ms}</p></details>}
@@ -62,8 +63,8 @@ export function emergencyMessage(report:Report, analysis?:Case['intelligence']){
 }
 export function Share({report,analysis}:{report:Report;analysis?:Case['intelligence']}){
  const {t}=useTranslation();const [feedback,setFeedback]=useState('');const message=emergencyMessage(report,analysis)
- return <div className="actions"><button className="button secondary" onClick={async()=>{try{await navigator.clipboard.writeText(message);setFeedback('Copied.')}catch{setFeedback('Select the message to copy it manually.')}}}>{t('copy')}</button>
- {navigator.share&&<button className="button secondary" onClick={()=>void navigator.share({text:message}).catch(()=>setFeedback('Sharing was closed.'))}>{t('share')}</button>}
+ return <div className="actions"><button className="button secondary" onClick={async()=>{try{await navigator.clipboard.writeText(message);setFeedback(t('copied'))}catch{setFeedback(t('copyError'))}}}>{t('copy')}</button>
+ {navigator.share&&<button className="button secondary" onClick={()=>void navigator.share({text:message}).catch(()=>setFeedback(t('shareClosed')))}>{t('share')}</button>}
  <a className="button secondary" href={`sms:?body=${encodeURIComponent(message)}`}>{t('sms')}</a>
- <span role="status">{feedback}</span><details className="full"><summary>View message for manual copy</summary><textarea readOnly rows={5} value={message} aria-label="Emergency draft"/><p className="muted">Choose your own recipient. Opening the composer does not send an SMS.</p></details></div>
+ <span role="status">{feedback}</span><details className="full"><summary>{t('manualCopy')}</summary><textarea readOnly rows={5} value={message} aria-label={t('manualCopy')}/><p className="muted">{t('smsNotice')}</p></details></div>
 }

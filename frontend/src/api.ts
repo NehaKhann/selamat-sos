@@ -21,9 +21,11 @@ export type Case = {
 export type Scenario = {id:string;language:string;category:Category;text:string}
 export const base = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000').replace(/\/$/, '')
 export class ApiError extends Error { constructor(readonly status:number, message:string){super(message)} }
+export const canQueue = (error:unknown) => !(error instanceof ApiError) || [408,425,429].includes(error.status) || error.status >= 500
 export async function request<T>(path:string, options: {token?:string; method?:string; data?:unknown; signal?:AbortSignal} = {}):Promise<T> {
  const form = options.data instanceof FormData
- const res = await fetch(base+path,{method:options.method, signal:options.signal, cache:'no-store',
+ const timeout = AbortSignal.timeout(15000)
+ const res = await fetch(base+path,{method:options.method, signal:options.signal ? AbortSignal.any([options.signal,timeout]) : timeout, cache:'no-store',
    headers:{...(options.token ? {Authorization:'Bearer '+options.token}:{}), ...(options.data && !form ? {'Content-Type':'application/json'}:{})},
    body: options.data ? (form ? options.data as FormData : JSON.stringify(options.data)) : undefined})
  if(!res.ok){const payload=await res.json().catch(()=>null);throw new ApiError(res.status,typeof payload?.detail==='string'?payload.detail:'The demo server could not complete the request.')}

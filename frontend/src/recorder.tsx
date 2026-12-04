@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Mic, Square, Trash2 } from 'lucide-react'
 
-export function Recorder({change,audio}:{change:(value:Blob|undefined)=>void;audio?:Blob}){
+export function Recorder({change,audio,onBusy}:{change:(value:Blob|undefined)=>void;audio?:Blob;onBusy:(busy:boolean)=>void}){
  const {t}=useTranslation()
  const machine=useRef<MediaRecorder|null>(null);const media=useRef<MediaStream|null>(null);const timeout=useRef<number|undefined>(undefined)
  const active=useRef(true)
@@ -12,7 +12,7 @@ export function Recorder({change,audio}:{change:(value:Blob|undefined)=>void;aud
  useEffect(()=>{if(!recording)return;const timer=window.setInterval(()=>setSeconds(value=>value+1),1000);return()=>window.clearInterval(timer)},[recording])
  function stop(){if(machine.current?.state==='recording')machine.current.stop()}
  async function start(){
-  setWaiting(true);setFailed(false)
+  setWaiting(true);setFailed(false);onBusy(true)
   try {
    const type=['audio/webm;codecs=opus','audio/ogg;codecs=opus','audio/mp4'].find(item=>MediaRecorder.isTypeSupported(item))
    if(!type) throw new Error('No compatible format')
@@ -23,10 +23,10 @@ export function Recorder({change,audio}:{change:(value:Blob|undefined)=>void;aud
    machine.current=recorder
    const chunks:Blob[]=[]
    recorder.ondataavailable=event=>{if(event.data.size)chunks.push(event.data)}
-   recorder.onstop=()=>{window.clearTimeout(timeout.current);stream.getTracks().forEach(track=>track.stop());if(!active.current)return;setRecording(false)
+   recorder.onstop=()=>{window.clearTimeout(timeout.current);stream.getTracks().forEach(track=>track.stop());if(!active.current)return;setRecording(false);onBusy(false)
     const blob=new Blob(chunks,{type:type.split(';')[0]});if(!blob.size||blob.size>2*1024*1024){setFailed(true);return}change(blob)}
    recorder.start(250);setSeconds(0);setRecording(true);timeout.current=window.setTimeout(stop,60000)
-  }catch{media.current?.getTracks().forEach(track=>track.stop());if(active.current)setFailed(true)}
+  }catch{media.current?.getTracks().forEach(track=>track.stop());if(active.current){setFailed(true);onBusy(false)}}
   finally{if(active.current)setWaiting(false)}
  }
  return <div className="record"><p>{t('voice')}</p><div className="actions">

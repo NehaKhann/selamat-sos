@@ -7,7 +7,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", hide_input_in_errors=True)
     app_env: Literal["development", "production"] = "development"
     database_url: str = "sqlite:///./selamat.db"
     groq_api_key: str = ""
@@ -21,10 +21,12 @@ class Settings(BaseSettings):
     cors_allowed_origins: str = "http://127.0.0.1:5173,http://localhost:5173"
     max_audio_size_mb: int = Field(2, ge=1, le=2)
     data_retention_hours: int = Field(24, ge=1, le=168)
-    demo_mode: Literal[True] = True
+    demo_mode: bool = True
 
     @model_validator(mode="after")
     def validate_production(self):
+        if not self.demo_mode:
+            raise ValueError("This prototype only supports fictional demonstration data.")
         if self.database_url.startswith("postgresql://"):
             self.database_url = self.database_url.replace("postgresql://", "postgresql+psycopg://", 1)
         if self.app_env == "production":

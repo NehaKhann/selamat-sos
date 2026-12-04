@@ -1,5 +1,7 @@
 # SELAMAT SOS
 
+**Joining the team?** Open [TEAM_README.md](TEAM_README.md) for role-based reading or [START_HERE.md](START_HERE.md) to install and run the demo.
+
 SELAMAT SOS helps a fictional caller communicate critical information when language, location, connectivity or battery is a constraint. The separate demo dispatcher can review reports and simulate status changes. For a real emergency in Malaysia, call 999.
 
 ## Start locally on Windows
@@ -61,3 +63,7 @@ The frontend uses React, TypeScript, Vite, Tailwind, react-i18next, and Leaflet.
 Run `python -m ruff check app migrations tests scripts` and `python -m pytest -q` in the backend environment. Run `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run test` and `npm.cmd run build` in frontend. If using Docker, create backend/.env first, then run `docker compose up --build` from the monorepo. Docker configuration is provided for review.
 
 See [configuration and deployment](docs/DEPLOYMENT.md), [manual test guide](docs/TESTING.md), [demo](docs/DEMO.md), [security](docs/SECURITY.md), and [handover](HANDOVER.md). Development began on 4 December 2026, before the stated event dates. Record this work in the event disclosure.
+
+## Independent QA audit
+
+The core local flow passed on a fresh SQLite database. See [requirements audit](REQUIREMENTS_AUDIT.md) for feature status and [test results](TEST_RESULTS.md) for the latest checks. Consent-based offline retry covers transient network and server failures. The Mandarin sample remains an explicitly labeled mock.

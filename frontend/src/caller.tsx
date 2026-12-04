@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Activity, AlertCircle, Car, Droplets, Flame, MapPin, Radio, ShieldAlert, SignalLow } from 'lucide-react'
-import { ApiError, categories, payloadBytes, privateToken, request, sendReport, validOptionalNumber, type Case, type Category, type Report, type Scenario } from './api'
+import { ApiError, canQueue, categories, payloadBytes, privateToken, request, sendReport, validOptionalNumber, type Case, type Category, type Report, type Scenario } from './api'
 import { queue, readQueue, removeQueued, type Queued } from './queue'
 import { Call999, Intelligence, Location, Notice, Share, usePoll } from './shared'
 import { Recorder } from './recorder'
@@ -17,6 +17,7 @@ export function Caller(){
  const scenario=route.state as Scenario|undefined
  const [category,setCategory]=useState<Category>(scenario?.category||'flood')
  const [text,setText]=useState(scenario?.text||'');const [audio,setAudio]=useState<Blob>();const [audioConsent,setAudioConsent]=useState(false)
+ const [audioBusy,setAudioBusy]=useState(false);const [queueBusy,setQueueBusy]=useState(false)
  const [location,setLocation]=useState<Coords>();const [locating,setLocating]=useState(false);const [gpsError,setGpsError]=useState(false)
  const [manual,setManual]=useState('');const [battery,setBattery]=useState('');const [people,setPeople]=useState('')
  const [network,setNetwork]=useState('unknown');const [details,setDetails]=useState<Partial<Record<typeof optional[number],boolean>>>({})
@@ -34,22 +35,24 @@ export function Caller(){
  const preview=build('00000000-0000-4000-8000-000000000000')
  const bytes=payloadBytes(preview)
  const constrained=offline||network==='weak'||network==='offline'||(battery!==''&&Number(battery)<=5)
- const refreshQueue=useCallback(()=>readQueue().then(setQueued).catch(()=>setQueueStatus('Local queue storage is unavailable.')),[])
+ const refreshQueue=useCallback(()=>readQueue().then(setQueued).catch(()=>setQueueStatus(t('queueStorageError'))),[t])
  const retry=useCallback(async()=>{
   if(retrying.current||!navigator.onLine)return
   retrying.current=true
+  setQueueBusy(true)
   try{const items=await readQueue()
    for(const item of items){
-    setQueueStatus('Retrying a queued demo report…')
+    setQueueStatus(t('queueRetrying'))
     try{const row=await sendReport(item.report,item.token);sessionStorage.setItem('sos-case-'+row.id,item.token)
-      await removeQueued(item.report.idempotency_key);setSubmitted({id:row.id,reference:row.reference});setQueueStatus('Received by demo platform.')}
-    catch{setQueueStatus('The queued report is still on this device. Try again or delete it.');break}
+      await removeQueued(item.report.idempotency_key);setSubmitted({id:row.id,reference:row.reference});setQueueStatus(t('received'))}
+    catch{setQueueStatus(t('queueStillLocal'));break}
    }
-  }catch{setQueueStatus('Local queue storage is unavailable.')}
-  finally{retrying.current=false;void refreshQueue()}
- },[refreshQueue])
+  }catch{setQueueStatus(t('queueStorageError'))}
+  finally{setQueueBusy(false);retrying.current=false;void refreshQueue()}
+ },[refreshQueue,t])
  useEffect(()=>{
   void refreshQueue()
+  void retry()
   const online=()=>{setOffline(false);void retry()}
   const disconnected=()=>setOffline(true)
   window.addEventListener('online',online);window.addEventListener('offline',disconnected)
@@ -66,6 +69,7 @@ export function Caller(){
  }
  function verify(event:FormEvent){
   event.preventDefault();setError('')
+  if(audioBusy||locating)return
   if(!text.trim()&&(!audio||survival)){setError(t('missing'));return}
   if(!validOptionalNumber(battery,100)||!validOptionalNumber(people,1000)){setError(t('invalid'));return}
   if(survival&&bytes>=1024){setError(t('tooLarge'));return}
@@ -82,7 +86,7 @@ export function Caller(){
    let row:Case
    try{row=await sendReport(report,key.token,recording)}
    catch(e){
-    if(e instanceof ApiError||!allowQueue||recording)throw e
+    if(!canQueue(e)||!allowQueue||recording)throw e
     await queue({report,token:key.token,queuedAt:Date.now()});await refreshQueue()
     setQueueStatus(t('queued'));setReview(false);identity.current=null;setText('');setConsent(false);return
    }
@@ -94,7 +98,7 @@ export function Caller(){
  return <div className="caller"><div className="hero"><div><span className="eyebrow"><Radio size={16}/> EMERGENCY COMMUNICATION BRIDGE</span><h1>{t('help')}</h1><p>{t('tagline')}</p></div><Call999/></div>
   <Notice/>
   {constrained&&!survival&&<p className="low" role="status"><SignalLow size={18}/>{t('compact')} · {t('survival')}</p>}
-  <section className="panel mode"><div><h2>{t('survival')}</h2><p className="muted">{t('compact')}</p></div><label className="switch"><input type="checkbox" role="switch" aria-label={t('survival')} checked={survival} disabled={review} onChange={e=>setSurvival(e.target.checked)}/><span aria-hidden="true"/></label></section>
+  <section className="panel mode"><div><h2>{t('survival')}</h2><p className="muted">{t('compact')}</p></div><label className="switch"><input type="checkbox" role="switch" aria-label={t('survival')} checked={survival} disabled={review||audioBusy} onChange={e=>setSurvival(e.target.checked)}/><span aria-hidden="true"/></label></section>
   {review?<section className="panel stack"><div className="split"><h2>{t('review')}</h2><button className="button secondary" onClick={()=>setReview(false)} disabled={working}>{t('edit')}</button></div>
    <p className="tag">{t(category)}</p><p className="original">{text||t('voice')}</p>
    <Location report={preview}/><p>{t('people')}: {people||t('unknown')} · {t('battery')}: {battery||t('unknown')} · {t('network')}: {t(network)}</p>
@@ -106,7 +110,7 @@ export function Caller(){
   </section>:<form className="panel stack" onSubmit={verify}>
    <fieldset><legend>{t('category')}</legend><div className="category-grid">{categories.map((item,index)=>{const Icon=icons[index];return <button type="button" key={item} aria-pressed={category===item} onClick={()=>setCategory(item)}><Icon size={22} aria-hidden="true"/>{t(item)}</button>})}</div></fieldset>
    <label>{t('describe')}<textarea rows={4} value={text} onChange={e=>setText(e.target.value)} maxLength={1500} placeholder={t('fictional')}/></label>
-   {!survival&&<div className="stack"><label className="check"><input type="checkbox" checked={audioConsent} onChange={e=>{setAudioConsent(e.target.checked);if(!e.target.checked)setAudio(undefined)}}/>{t('audioConsent')}</label>{audioConsent&&<Recorder change={setAudio} audio={audio}/>}</div>}
+   {!survival&&<div className="stack"><label className="check"><input type="checkbox" checked={audioConsent} onChange={e=>{setAudioConsent(e.target.checked);if(!e.target.checked){setAudio(undefined);setAudioBusy(false)}}}/>{t('audioConsent')}</label>{audioConsent&&<Recorder change={setAudio} audio={audio} onBusy={setAudioBusy}/>}</div>}
    <div className="actions"><button type="button" className="button secondary" disabled={locating} onClick={capture}><MapPin size={19}/>{t('gps')}</button>
     {scenario&&<button type="button" className="button secondary" onClick={()=>setLocation({latitude:3.057,longitude:101.7,location_timestamp:new Date().toISOString(),location_source:'fictional'})}>Use fictional training coordinates</button>}</div>
    {gpsError&&<p role="alert">{t('gpsError')}</p>}
@@ -115,12 +119,12 @@ export function Caller(){
    <div className="columns three"><label>{t('people')}<input inputMode="numeric" value={people} onChange={e=>setPeople(e.target.value)}/></label><label>{t('battery')}<input inputMode="numeric" value={battery} onChange={e=>setBattery(e.target.value)}/></label>
    <label>{t('network')}<select value={network} onChange={e=>setNetwork(e.target.value)}>{['unknown','stable','weak','offline'].map(value=><option key={value} value={value}>{t(value)}</option>)}</select></label></div>
    {!survival&&<details><summary>{t('more')}</summary><div className="columns">{optional.map(key=><label key={key}>{t(labels[key])}<select value={details[key]==null?'':String(details[key])} onChange={e=>setDetails(value=>({...value,[key]:e.target.value===''?undefined:e.target.value==='true'}))}><option value="">{t('unknown')}</option><option value="true">{t('yes')}</option><option value="false">{t('no')}</option></select></label>)}</div></details>}
-   <button className="button primary" type="submit">{t('review')}</button>
+   <button className="button primary" type="submit" disabled={audioBusy||locating}>{t('review')}</button>
   </form>}
   {error&&<p className="notice" role="alert">{error}</p>}
   {(queued.length>0||queueStatus)&&<section className="panel stack"><h2>{queued.length ? t('queued'):t('status')}</h2><p role="status">{queueStatus}</p>
-   {queued.map(item=><div className="split" key={item.report.idempotency_key}><span>{t(item.report.category)} · {new Date(item.queuedAt).toLocaleTimeString()}</span><button type="button" className="button secondary" onClick={()=>void removeQueued(item.report.idempotency_key).then(refreshQueue).catch(()=>setQueueStatus('Could not delete this queued item.'))}>{t('delete')}</button></div>)}
-   {queued.length>0&&<button className="button secondary" onClick={()=>void retry()}>{t('retry')}</button>}
+   {queued.map(item=><div className="split" key={item.report.idempotency_key}><span>{t(item.report.category)} · {new Date(item.queuedAt).toLocaleTimeString()}</span><button type="button" className="button secondary" disabled={queueBusy} onClick={()=>void removeQueued(item.report.idempotency_key).then(refreshQueue).catch(()=>setQueueStatus(t('queueDeleteError')))}>{t('delete')}</button></div>)}
+   {queued.length>0&&<button className="button secondary" disabled={queueBusy||offline} onClick={()=>void retry()}>{t('retry')}</button>}
    {submitted&&<Link to={'/case/'+submitted.id}>{submitted.reference}</Link>}
   </section>}
  </div>
@@ -133,10 +137,10 @@ export function CallerStatus(){
  const [skipped,setSkipped]=useState<string[]>([])
  const {data,error}=usePoll(fetchData,3000,!!token)
  return <div className="caller"><Notice/><div className="split"><h1>{t('status')}</h1><Call999/></div>
- {!token?<p role="alert">This private case is unavailable in this browser tab.</p>:error?<p role="alert">{error}</p>:null}
+ {!token?<p role="alert">{t('privateUnavailable')}</p>:error?<p role="alert">{error}</p>:null}
  {token&&!data&&!error&&<p role="status">{t('processing')}</p>}
  {data&&<><section className="panel stack"><div className="split"><h2>{data.reference}</h2><span className="tag" role="status">{t(data.status)}</span></div><p role="status">{t(data.processing_status==='pending'?'processing':data.processing_status)}</p>
- <h3>Original report</h3><p className="original">{data.report.text||data.transcript||t('voice')}</p><Location report={data.report}/>
+ <h3>{t('original')}</h3><p className="original">{data.report.text||data.transcript||t('voice')}</p><Location report={data.report}/>
  <Share report={data.report} analysis={data.intelligence}/></section>
  <Intelligence record={data}/>
  {data.intelligence?.clarifications.filter(item=>!skipped.includes(item.field)).map(item=><section className="panel stack" key={item.field}><h2>{t('clarification')}</h2><p>{item.question}</p><p className="muted">{item.why}</p><button className="button secondary" onClick={()=>setSkipped(value=>[...value,item.field])}>{t('skip')}</button></section>)}</>}

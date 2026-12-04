@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { mkdir } from 'node:fs/promises'
 
-const output='../docs/screenshots'
+const output=process.env.SELAMAT_SCREENSHOT_DIR||'../docs/screenshots'
 async function capture(page:Page,name:string){await page.screenshot({path:`${output}/${name}.png`,fullPage:true})}
 const original='救命！我们一家三口被困在车里，洪水正在上涨。我的手机只剩下百分之二的电，信号很弱。'
 test('fictional caller, dispatcher, map, and offline reconnect',async({browser})=>{
@@ -36,6 +36,20 @@ test('fictional caller, dispatcher, map, and offline reconnect',async({browser})
  await expect(caller).toHaveURL(/\/case\//)
  console.log(`Local caller action-to-receipt screen: ${Date.now()-sendingAt} ms`)
  await expect(caller.locator('.columns').getByText(/Three family members are trapped/)).toBeVisible({timeout:12000})
+ console.log(`Local caller action-to-bilingual display: ${Date.now()-sendingAt} ms`)
+ await expect(caller.getByText('Mock · fictional exercise',{exact:true})).toBeVisible()
+ const analysis=await caller.evaluate(async()=>{
+  const id=location.pathname.split('/').pop()
+  const token=sessionStorage.getItem('sos-case-'+id)
+  const response=await fetch('http://127.0.0.1:8000/api/reports/'+id+'/status',{headers:{Authorization:'Bearer '+token}})
+  return (await response.json()).intelligence
+ })
+ expect(analysis.mode).toBe('mock')
+ expect(analysis.summary_ms).toContain('Tiga ahli keluarga terperangkap')
+ expect(analysis.people_count).toBe(3)
+ expect(analysis.battery_pct).toBe(2)
+ expect(analysis.final_urgency).toBe('red')
+ console.log(`Mock backend analysis: ${analysis.duration_ms} ms`)
  const reference=await caller.getByRole('heading',{name:/^SOS-/}).textContent()
  await capture(caller,'05-bilingual-confirmation')
  const desktop=await browser.newContext({viewport:{width:1440,height:1000}})
@@ -50,6 +64,8 @@ test('fictional caller, dispatcher, map, and offline reconnect',async({browser})
  await staff.getByRole('button',{name:new RegExp(reference!)}).click()
  console.log(`Local sign-in-to-case visibility: ${Date.now()-receivedAt} ms`)
  await expect(staff.locator('.leaflet-container')).toBeVisible()
+ await staff.locator('.leaflet-interactive').last().click()
+ await expect(staff.locator('.leaflet-popup')).toContainText(reference!)
  await capture(staff,'07-dispatch-dashboard-map-detail')
  await staff.locator('.leaflet-container').screenshot({path:output+'/12-dispatch-map.png'})
  await staff.getByRole('heading',{name:reference!}).locator('..').locator('..').screenshot({path:output+'/13-case-detail.png'})
@@ -103,6 +119,7 @@ test('records a synthetic browser sample and handles denied location',async({bro
  await page.getByLabel(/consent to storing/).check()
  await page.getByRole('button',{name:'Start recording'}).click()
  await expect(page.getByRole('button',{name:/Stop recording · [1-9]/})).toBeVisible()
+ await expect(page.getByRole('button',{name:'Review report'})).toBeDisabled()
  await capture(page,'15-active-recording')
  await page.getByRole('button',{name:/Stop recording/}).click()
  await expect(page.locator('audio')).toBeVisible()
@@ -111,5 +128,53 @@ test('records a synthetic browser sample and handles denied location',async({bro
  await page.getByRole('button',{name:'Send to demo platform'}).click()
  await expect(page).toHaveURL(/\/case\//)
  await expect(page.getByText(/Transcription requires live Groq/)).toBeVisible({timeout:12000})
+ await context.close()
+})
+
+test('queues a temporary API error and submits the same draft on manual retry',async({page})=>{
+ await page.goto('/')
+ await page.getByRole('switch',{name:'Survival Mode'}).check()
+ await page.getByLabel('Describe what happened').fill('Fictional report for the temporary server error exercise.')
+ await page.getByRole('button',{name:'Review report'}).click()
+ await page.getByLabel(/I confirm this is fictional/).check()
+ await page.getByLabel('Save on this device if offline').check()
+ let id: string|undefined
+ await page.route('**/api/reports', async route=>{
+  if(route.request().method()!=='POST')return route.continue()
+  const payload=route.request().postDataJSON()
+  if(!id){
+   id=payload.idempotency_key
+   await route.fulfill({status:503,headers:{'Access-Control-Allow-Origin':'http://127.0.0.1:5173'},json:{detail:'Temporary test failure'}})
+  } else {
+   expect(payload.idempotency_key).toBe(id)
+   await route.continue()
+  }
+ })
+ await page.getByRole('button',{name:'Send to demo platform'}).click()
+ await expect(page.getByRole('heading',{name:'Queued on this device — not sent.'})).toBeVisible()
+ await page.getByRole('button',{name:'Retry queue'}).click()
+ await expect(page.getByRole('link',{name:/^SOS-/})).toBeVisible()
+ await expect(page.getByRole('heading',{name:'Queued on this device — not sent.'})).toHaveCount(0)
+})
+
+test('captures consented emulated GPS and offers clarification for missing count',async({browser})=>{
+ const context=await browser.newContext({viewport:{width:390,height:844},geolocation:{latitude:3.057,longitude:101.7,accuracy:25},permissions:['geolocation']})
+ const page=await context.newPage()
+ await page.goto('/')
+ for(const [lang,heading] of [['ms','Saya perlukan bantuan'],['zh','我需要帮助'],['ta','எனக்கு உதவி தேவை'],['en','I need help']]){
+  await page.locator('.language').selectOption(lang)
+  await expect(page.getByRole('heading',{name:heading,exact:true})).toBeVisible()
+ }
+ await page.getByLabel('Describe what happened').fill('Fictional exercise. Exact number of people unknown.')
+ await page.getByRole('button',{name:'Use device location',exact:true}).click()
+ await expect(page.getByText(/Device-reported location · 3.05700/)).toBeVisible()
+ await expect(page.getByText(/±25 m/)).toBeVisible()
+ await page.getByRole('button',{name:'Review report'}).click()
+ await page.getByLabel(/I confirm this is fictional/).check()
+ await page.getByRole('button',{name:'Send to demo platform'}).click()
+ await expect(page.getByText('How many people are affected, if known?',{exact:true})).toBeVisible({timeout:12000})
+ await expect(page.getByText(/already know your general area/)).toHaveCount(0)
+ await page.getByRole('button',{name:'Skip',exact:true}).click()
+ await expect(page.getByText('How many people are affected, if known?',{exact:true})).toHaveCount(0)
  await context.close()
 })

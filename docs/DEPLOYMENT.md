@@ -10,8 +10,8 @@ Use a Groq project/account within the approved usage limits. Create a server API
 
 1. If authorized, create a Neon PostgreSQL project and obtain a connection string with TLS enabled. Put it in the backend environment as DATABASE_URL. The app converts its postgresql scheme to psycopg when needed.
 2. Run `python -m alembic upgrade head` against the intended database before testing. Verify via API health and the demo after restart. Keep database credentials in the backend environment.
-3. In Render, create a web service with root `SELAMAT-SOS/backend` in the parent repository. The supplied blueprint is `SELAMAT-SOS/render.yaml`. Build with `pip install -r requirements.txt`. Start with the migration and Uvicorn command from the blueprint. Set APP_ENV=production and the production environment listed above. Use `/api/health` for the health check.
-4. In Vercel, select `SELAMAT-SOS/frontend` as the Vite project root, build with `npm run build` and publish `dist`. Set VITE_API_BASE_URL to the HTTPS backend URL. Enter the exact Vercel origin in CORS_ALLOWED_ORIGINS and restart the backend.
+3. In Render, use `render.yaml` at the standalone SELAMAT SOS repository root. The service uses `backend`, runs the migration before Uvicorn, and checks `/api/health`. Set APP_ENV=production and the required environment values listed above.
+4. In Vercel, select `frontend` from that repository, build with `npm run build` and publish `dist`. Explicit SPA rewrites cover the case, dispatcher, demo and about routes. Set VITE_API_BASE_URL to the HTTPS backend URL. Enter the exact Vercel origin in CORS_ALLOWED_ORIGINS and restart the backend.
 5. Verify microphone and geolocation in HTTPS, authentication, CORS and unauthorized access. Check the first request after a backend cold start. Hosted capacity, model access and Postgres behavior need live verification.
 
 PostgreSQL stores permitted demo audio in row data so it is independent of Render's filesystem. Production setup and public deployment require owner authorization.

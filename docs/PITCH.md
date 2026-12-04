@@ -25,3 +25,7 @@ Use the first minute for the anonymized flood scenario and language barrier. Use
 **What happens when offline?** A consented report stays on the device until the app can reach the demo platform. It is shown as unsent until receipt.
 
 **What comes next?** Validate the system with language experts and response coordinators, test actual field conditions and establish integration agreements before operational use.
+
+## Audited delivery evidence
+
+The local workflow passed 20 API tests, 4 frontend tests and 3 browser tests. This evidence covers simulated workflows and the mock/fallback demonstration. It does not validate external translation quality or emergency outcomes.

@@ -1,8 +1,17 @@
 {
+  "headers": [
+    { "source": "/(.*)", "headers": [
+      { "key": "X-Content-Type-Options", "value": "nosniff" },
+      { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+    ] }
+  ],
   "rewrites": [
     {
-      "source": "/((?!assets/|sw\\.js|mark\\.svg|manifest\\.webmanifest).*)",
-      "destination": "/"
-    }
+      "source": "/dispatch/:path*",
+      "destination": "/index.html"
+    },
+    { "source": "/case/:id", "destination": "/index.html" },
+    { "source": "/about", "destination": "/index.html" },
+    { "source": "/demo", "destination": "/index.html" }
   ]
 }

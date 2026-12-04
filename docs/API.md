@@ -19,3 +19,7 @@ Interactive documentation is available at http://127.0.0.1:8000/docs. All case d
 | DELETE /api/demo/cases?confirm=reset-fictional-cases | Authenticated reset of fictional rows only, with explicit confirmation |
 
 A caller receipt can show pending analysis. Poll status to read the result. A 409 means an idempotency mismatch or stale review revision. The queue uses three-second polling.
+
+## Audit behavior
+
+GET /api/health checks the migrated cases table. Pending jobs can be recovered on a valid caller status read or a matching idempotent replay. The worker claims a pending row before provider execution and preserves the original report if processing fails.

@@ -8,3 +8,10 @@
 - [ ] Blocked on credentials or authorization: live Groq models and transcription, Neon persistence, and public deployment.
 - [ ] Pending owner testing: walkthrough, real handset accessibility and operational review.
 - [ ] Deferred: SSE, automatic battery detection, production-grade job durability and distributed authorization controls.
+
+## Independent audit follow-up
+
+- [x] Reproduce and repair local report recovery, offline retry, evidence and form submission defects.
+- [x] Re-run fresh backend, frontend and browser checks and verify persisted state after server restart.
+- [ ] Verify live Groq text/audio and Neon under approved credentials.
+- [ ] Verify hosted routing, real-device sharing, physical microphone permissions and assistive technology.

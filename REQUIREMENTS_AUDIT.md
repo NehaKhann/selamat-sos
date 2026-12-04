@@ -1,0 +1,105 @@
+# SELAMAT SOS requirements audit
+
+Audited against the unchanged PROJECT_SPEC.md and the actual backend, frontend, tests and deployment files. Section numbers refer to the master specification. Related bullets share a row when they have the same implementation and evidence. Verification applies only to the stated environment. Reproduced defects are described below and the matrix reflects their post-fix state.
+
+| § | Requirement | Classification | Evidence and limits |
+| --- | --- | --- | --- |
+| 1 | Autonomous local implementation and independent QA | Implemented and verified | Original checkpoint plus fresh scratch runs and this audit. |
+| 2 | Malaysia hackathon use case, judging mapping, no promised awards | Implemented and verified | README, About and PITCH. Eligibility and judging are externally determined. |
+| 3 | Brand, emergency bridge positioning and Malaysia audience | Implemented and verified | Caller layout, About and README. |
+| 4 | Anonymized problem and fictional app data | Implemented and verified | Scenario catalog and pitch; no personal identifying details in fixtures. |
+| 5 | Caller report → API → SQLite → dispatcher → caller status | Implemented and verified | Browser submit, review and simulated status transition. |
+| 5 | Voice, bilingual results and native sharing | Partially implemented | Mock bilingual and synthetic audio verified; external ASR and native handoff remain. |
+| 6 | Visible prototype notice, user-initiated 999 link, simulated receipt and dispatch | Implemented and verified | Shared notice, status UI and Chrome. No real call was placed. |
+| 6 | Uncertain location, unknown fields and advisory urgency | Implemented and verified | Explicit source labels, nullable report fields and human review text. |
+| 6 | Guarantee no unsupported statements or medical diagnoses in live prose | Partially implemented | Provider instructions, data checks and advisory labels exist. Live prose was not audited. |
+| 7 | React, Vite, strict TS, Tailwind, Router, i18next, Lucide, Leaflet, IndexedDB and PWA | Implemented and verified | Manifest, package/lock and browser/build checks. |
+| 7 | FastAPI, Uvicorn, Pydantic, SQLAlchemy, Alembic, Groq SDK, JWT and Argon2 | Implemented and verified | Dependencies and actual local API path. |
+| 7 | Vitest, Testing Library and Playwright | Partially implemented | Vitest/Playwright run; no Testing Library component suite. |
+| 7 | SQLite development and three-second polling | Implemented and verified | Scratch migration plus browser workflow. Optional SSE absent. |
+| 7 | Neon PostgreSQL and Vercel/Render execution | Blocked by external dependencies | Code and configuration available; credentials/authorization absent. |
+| 8 | Persistent docs, autonomous checks, fixes and local checkpoints | Implemented and verified | Actual repository and test records. |
+| 9 | Separate monorepo with frontend, backend and docs | Implemented and verified | Structure inspected, simplified feature placement. |
+| 10 | Placeholder env examples, startup validation, backend-only secrets | Implemented and verified | Settings, Git checks, local auth; redacted settings errors. |
+| 11 | Original mark, favicon, PWA icon, responsive visual design, accessible contrast | Partially implemented | SVG/manifest and browser assets. No formal WCAG contrast certification or dedicated icon variants. |
+| 12 | Caller, protected dispatcher/login, private case, About and Demo routes | Implemented and verified | Router and browser flows; backend separately authorizes data. |
+| 13 | Caller categories, text, consent, review and real receipt | Implemented and verified | React form, API and E2E. User can edit before sending. |
+| 13 | Optional manual context, GPS control, low-signal switch and recording control | Implemented and verified | Chrome controls and API validation; real sensors separately classified. |
+| 13 | Review every context item and complete confirmation actions | Partially implemented | Location, text/audio indicator, count, constraints, case ref, bilingual fixture and share present. Native OS actions not run. |
+| 14 | Four locale catalogs, locale switching, key parity and English fallback | Implemented and verified | Vitest catalogs and Chrome switching. |
+| 14 | Fully translated caller controls, statuses, errors and assistance | Partially implemented | Added queue, private screen and share copy. Some guidance, provider output and navigation remain English. |
+| 15 | Explicit microphone action/consent, start/stop/timer, preview, removal, format and size | Implemented and verified | Synthetic Chrome recording, review waits for completion, API upload tests. |
+| 15 | Hold-to-record gesture | Missing | Start/stop exists; optional hold interaction absent. |
+| 15 | Physical mic, denied microphone, cross-browser codecs | Implemented but unverified | Error fallback and type detection implemented; synthetic Chromium only. |
+| 16 | Opt-in GPS, accuracy, timestamps, manual fallback and external map links | Partially implemented | Denied GPS and fixture point exercised. Real device measurement and native map app untested. |
+| 16 | Reuse of previously consented stale GPS | Missing | No persisted stale location cache. |
+| 17 | Manual people, injury, child/elderly, mobility, battery, network and manual location | Implemented and verified | Caller form, Pydantic bounds and null/zero tests. |
+| 17 | Automatic battery/network sensor input | Missing | Manual fields, browser online/offline and explicit Survival Mode exist. Device info APIs absent. |
+| 18 | Explicit mock/fallback/live modes and safe failure labels | Implemented and verified | Known fixture clearly mock. Failure path stays failed. |
+| 18 | Provider timeout, bounded structured retry and rate limits | Partially implemented | Configured timeout, malformed-output retry and 429 handling; actual provider behavior unverified. |
+| 18 | Durable analysis on interruption | Partially implemented | Pending recoverable by authenticated read/replay; atomic claim and stale startup marking. No external worker. |
+| 19 | Private 2 MiB media, input format checks and authenticated retrieval | Implemented and verified | Upload/principal tests and real Chromium-generated recording. |
+| 19 | Whisper original-language transcript and live analysis | Blocked by external dependencies | SDK path exists; credentials unavailable. |
+| 20 | Pydantic parsing, excerpt validation and matching numerical evidence | Implemented and verified | Backend tests reject invalid/unsupported fields. |
+| 20 | Actual provider extraction and bilingual prose quality | Blocked by external dependencies | No live key or qualified translation review. |
+| 21 | Bilingual translation and summary with original preserved | Partially implemented | Mandarin mock fixture passes. Free-form live output unverified. |
+| 21 | Optional text-to-speech | Missing | No synthesis control. |
+| 22 | Hybrid escalation, evidence, negation/history, preserve unknown | Implemented and verified | Four-language patterns, regression cases and Chrome explanation. |
+| 22 | Broad multilingual/temporal rule coverage and human utility | Partially implemented | Limited phrase rules; no clinical or production validation. |
+| 23 | Optional questions, skip, no repeat exact address with GPS, cap constrained cases | Implemented and verified | Rules and tests; no dangerous instructions. |
+| 23 | Localized prompts and answer workflow | Partially implemented | Displays and skips suggestions; no follow-up answer submission and prompts remain English. |
+| 24 | Survival text-first, media excluded and UTF-8 cap | Implemented and verified | API limit, frontend byte count and browser offline flow. |
+| 24 | Activation suggestions from device conditions | Partially implemented | Offline/manual weak network and battery trigger; device-specific data saving absent. |
+| 25 | Offline static shell, consented IndexedDB, expiry/deletion and honest queue | Implemented and verified | Browser reload offline, open-app reconnect, explicit retry. |
+| 25 | Server failures retry and true duplicate prevention | Implemented and verified | HTTP 503 regression with real retry and API idempotency tests. |
+| 25 | Background sending while app is closed | Missing | Explicitly unsupported, consistent with prototype notice. |
+| 26 | Copy, native share and SMS composer containing supplied facts | Partially implemented | UI and message code exist. Native app handoff remains unverified; manual copy available. |
+| 27 | Dispatcher env credentials, Argon2, JWT checks, expiry and API authorization | Implemented and verified | Auth tests, protected audio and browser. |
+| 27 | Logout and rate limiting | Partially implemented | Tab logout and process-local limiter; no distributed store or JWT revocation. |
+| 28 | Dashboard metrics, refresh, queue, filters, reported map and details | Implemented and verified | SQLAlchemy summary and actual dispatcher browser flow with Leaflet. |
+| 28 | Simulated review, acknowledgement, agency/notes, dispatch, resolution and events | Implemented and verified | API phase and revision tests, Chrome status synchronization. |
+| 28 | Live model/transcript display from a provider session | Blocked by external dependencies | Rendered for returned fields; provider blocked. |
+| 29 | Polling, error state, refresh, last updated and bounded requests | Implemented and verified | Chrome and API client code; refresh cancels old requests. |
+| 29 | Reduced polling in Survival Mode and optional alerts/SSE | Partially implemented | Fixed cadence remains. No new-case audio or SSE. |
+| 30 | Cases, case events, users, schema migration and demo scoping | Implemented and verified | SQLite upgrade and persistence. Structured reports/analysis use JSON fields. |
+| 30 | Production PostgreSQL parity | Blocked by external dependencies | No Neon credential. |
+| 31 | Core endpoints, authorization, input bounds, conflicts, summaries and scenarios | Implemented and verified | Actual API tests. Optional stream absent. |
+| 31 | Explicit response schemas for all API endpoints | Partially implemented | Pydantic validation for inputs; several routes compute schema-less JSON responses. |
+| 32 | Six scenarios, authenticated injection and scoped demo reset | Implemented and verified | Tested simulator and reset keeps non-demo canary. |
+| 33 | End-to-end Mandarin exercise, mock bilingual draft, map and offline flow | Implemented and verified | Actual browser; explicit mock mode and fixture coordinates. |
+| 33 | Live provider Mandarin result | Blocked by external dependencies | Groq key unavailable. |
+| 34 | Secret exclusion, token gate, upload limits, no-store and retention controls | Implemented and verified | Reviewed sources, checked Git and API tests. |
+| 34 | Prompt-injection resistance and production controls | Partially implemented | Untrusted prompt inputs separated and validated; no proof against all model injections. |
+| 35 | Responsive accessible layout, labels, focus and announcements | Partially implemented | 390/375 px caller, 1440 px dashboard. Real handset, screen reader and full WCAG assessment pending. |
+| 36 | Initial bundle goal and measured local latency | Implemented and verified | Vite gzip output and Chromium timings. |
+| 36 | Provider, remote load and handset performance | Blocked by external dependencies | External services and devices unavailable. |
+| 37 | Fresh automated API, Vitest and browser regression suites | Implemented and verified | See latest TEST_RESULTS.md for counts and commands. |
+| 37 | Coverage of every proposed automated case | Partially implemented | Regression coverage added. Testing Library and live tests not run. |
+| 38 | 12 fictional examples, measured results and JSON export | Implemented and verified | Evaluation runner and results include mode, bytes and timing. |
+| 38 | Live AI evaluation and qualified language accuracy | Blocked by external dependencies | No authorized live key or review panel. |
+| 39 | Step-by-step owner cases and sign-off | Partially implemented | Guide covers local flow; auxiliary branches grouped and owner verification remains pending. |
+| 40 | README, API, deployment, security, demo, pitch and handover | Implemented and verified | Owner docs reviewed and audit links added. |
+| 41 | Vercel SPA route, Render migration/health, HTTPS and CORS config | Implemented but unverified | Static config inspected and corrected; deployment requires authorization. |
+| 42 | Native Windows execution | Implemented and verified | Actual managed Python, SQLite, Vite and Chrome tests. |
+| 42 | Docker/Compose config | Implemented but unverified | Inspected; no Docker runtime test. |
+| 43 | Phases 00–06 local build and documentation | Implemented and verified | Local implementation and current audit evidence. |
+| 44 | Priority sequencing and optional features | Partially implemented | Core local mock workflow meets priority; live and optional items separately marked. |
+| 45 | Essential local mock/fallback acceptance | Implemented and verified | Actual caller-to-dispatcher and caller status verified. |
+| 45 | Full specification acceptance | Partially implemented | Live provider, hosted persistence, localization and optional items remain. |
+| 46 | Actual screenshots across required demo states | Implemented and verified | 15 prior browser artifacts plus ignored current audit captures. |
+| 47 | Local quality gate, migration, browser workflow, Git exclusion and safety labels | Implemented and verified | Observed checks in TEST_RESULTS.md. |
+| 48 | Handover documents actual results, limitations and configuration | Implemented and verified | HANDOVER.md and companion docs. |
+| 49 | Local-only authorized use; no deployment, charge or real response contact | Implemented and verified | No real records, calls or billing actions in this run. |
+| 50 | Inspect, fix, test and complete the local evidence | Implemented and verified | Source changes and fresh regression runs. |
+
+## Repaired during audit
+
+- Recover pending work from authenticated caller polling or an idempotent replay. Claim the job atomically before invoking analysis and redact unexpected failures. Health now queries a migrated table.
+- Queue retryable API responses after explicit consent. Use bounded HTTP requests, resume queue processing on an online visit, and prevent deletion during an active local retry.
+- Reject unsupported model numbers and avoid upgrading solely on historical emergency keywords. Rules remain conservative when context is ambiguous.
+- Prevent microphone capture from being interrupted by the review step. Make the coordinate copy button a non-submit form control. Translate more of the queue, confirmation and sharing UI.
+- Hide settings inputs in validation errors. Make hosted SPA rewrites explicit and pin the audited Python version for Render.
+
+## Remaining assurance gaps
+
+No configured Groq key or Neon credentials were available. No actual emergency service was contacted. Hosted configuration, microphone permissions on other browsers, native share/SMS and accessibility with physical assistive technology remain unverified. A stopped process can still interrupt an acquired job. The stale startup marker is a bounded mitigation and no durable worker or distributed lease exists.

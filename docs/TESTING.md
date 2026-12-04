@@ -20,3 +20,9 @@ Owner verification is pending. Use fictional details only. Before starting, foll
 | T14 | Resize caller and dispatcher to a mobile viewport and tab through the form. | Controls stay within the page and the focus outline is visible. No action relies on color alone. Capture any overlapping or inaccessible controls as defects. | styles.css |
 
 All owner rows remain pending until you record your results.
+
+## Additional regression walkthrough
+
+- With the app able to load, prepare a fictional Survival Mode report and consent to queued storage. Interrupt the API during submission. Confirm **Queued on this device — not sent**, then reconnect the API and select **Retry queue**. A receipt link appears only after acknowledgement.
+- Start a sample recording. **Review report** is unavailable until you stop recording. Select **Copy coordinates** after capturing or selecting a location. Confirm it stays on the edit step.
+- Submit the Mandarin mock scenario, simulate dispatch and restart the backend with the same SQLite file. Sign in again and confirm the same case retains its simulated status. The independent Chrome run verified these core flows and restart verification via HTTP. Owner checks remain pending.

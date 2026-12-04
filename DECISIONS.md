@@ -9,3 +9,7 @@
 | 2026-12-04 | Use explicit mock for the exact Mandarin fixture and deterministic fallback for other local reports | Demonstrates the bilingual screen and uncertainty handling without representing fixture content as live model output. |
 | 2026-12-04 | Use the official WASM build of Rollup | Windows blocked the native addon. Vite and Tailwind remain in use. |
 | 2026-12-04 | Use three-second polling and idempotent browser resubmission | Keeps dispatcher/caller synchronization simple and lets offline retries avoid duplicate rows. |
+
+## Audit decisions
+
+Use an atomic pending-to-processing claim to avoid duplicate provider work when polling or replay recovers a saved report. Classify history-only keyword matches conservatively and require matching numerical evidence. Keep Vercel rewrites specific to declared routes, and resolve Render paths relative to the standalone repository.

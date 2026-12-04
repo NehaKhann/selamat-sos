@@ -8,3 +8,7 @@
 - Expired fictional rows are removed at startup or via the authenticated DELETE /api/demo/expired call. Other records are excluded from the deletion query.
 
 This demo has a single dispatcher identity and no per-case assignment authorization, token revocation service, external durable job queue or distributed rate limiter. Use a dedicated database and explicit HTTPS origins. A process stopped while analysis is pending can leave a pending row. Client-side translations and urgency rules require domain review.
+
+## Audit refinements
+
+Configuration validation suppresses input values. A matching replay or authorized caller read can recover a pending job; the atomic claim limits duplicate provider work. Redis or another distributed limiter, durable worker execution and native-device assessment remain outside the verified local scope.

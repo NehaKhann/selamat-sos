@@ -19,12 +19,36 @@ RULES = {
     "Active fire": ("building on fire", "sedang terbakar", "正在着火", "தீப்பிடித்து"),
 }
 NEGATION = re.compile(r"\b(no|not|never|nobody|tidak|bukan|tiada)\b|没有|並未|并未|இல்லை", re.I)
+HISTORICAL = re.compile(
+    r"\b(yesterday|previously|earlier|last night|semalam|sebelum ini)\b|昨天|昨晚|之前|நேற்று", re.I
+)
+NUMBER_WORDS = (
+    ("zero", "sifar", "零"), ("one", "satu", "一"), ("two", "dua", "二", "两"),
+    ("three", "tiga", "三"), ("four", "empat", "四"), ("five", "lima", "五"),
+    ("six", "enam", "六"), ("seven", "tujuh", "七"), ("eight", "lapan", "八"), ("nine", "sembilan", "九"),
+)
+
+
+def supports_number(field, value, excerpt):
+    lowered = excerpt.casefold()
+    if field == "battery_pct":
+        context = r"%|percent|peratus|百分之|电量|電量|சதவீதம்"
+    else:
+        context = r"\b(?:people|person|occupants|orang|family)\b|人|口|பேர்|நபர்"
+    if not re.search(context, lowered):
+        return False
+    if any(int(number) == value for number in re.findall(r"(?<![\d.])\d+(?![\d.])", lowered)):
+        return True
+    return value < len(NUMBER_WORDS) and any(
+        re.search(r"\b" + word + r"\b", lowered) if word.isascii() else word in lowered
+        for word in NUMBER_WORDS[value]
+    )
 
 
 def escalation(text):
     matches = []
     for part in re.split(r"[.!?;,，。！？；\n]+", text):
-        if NEGATION.search(part):
+        if NEGATION.search(part) or HISTORICAL.search(part):
             continue
         lowered = part.casefold()
         for rule, phrases in RULES.items():
@@ -54,7 +78,10 @@ def parse_output(raw, text):
         result.key_phrase_original = None
     for field in ("people_count", "battery_pct"):
         value = getattr(result, field)
-        if value is not None and not any(e.field == field and e.value == str(value) for e in result.evidence):
+        if value is not None and not any(
+            e.field == field and e.value == str(value) and supports_number(field, value, e.source_excerpt)
+            for e in result.evidence
+        ):
             setattr(result, field, None)
     return result
 

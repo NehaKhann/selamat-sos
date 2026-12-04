@@ -14,12 +14,20 @@ _temp = tempfile.TemporaryDirectory()
 os.environ.update(DATABASE_URL="sqlite:///" + (Path(_temp.name) / "test.db").as_posix(),
                   DEMO_DISPATCHER_PASSWORD="fictional-test-login-only-42", APP_ENV="development", MOCK_AI="true")
 
-from app.config import settings  # noqa: E402
+from app.config import Settings, settings  # noqa: E402
 from app.intelligence import clarify, escalation, parse_output, process  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models import Case  # noqa: E402
 from app.repository import Session, engine  # noqa: E402
 from app.scenarios import MANDARIN  # noqa: E402
+
+
+def test_environment_template_accepts_demo_flag(monkeypatch):
+    monkeypatch.setenv("DEMO_MODE", "true")
+    assert Settings().demo_mode is True
+    monkeypatch.setenv("DEMO_MODE", "false")
+    with pytest.raises(ValidationError):
+        Settings()
 
 
 @pytest.fixture(scope="module")
@@ -111,6 +119,9 @@ def test_multilingual_urgency(phrase):
 
 def test_negation_unknown_and_clarification():
     assert escalation("Nobody is trapped. There is no severe bleeding.") == []
+    assert escalation("The driver was trapped yesterday. Now everyone is outside.") == []
+    assert escalation("昨天有人被困。") == []
+    assert escalation("Semalam ada orang terperangkap.") == []
     result = process({"text": "Help", "category": "other"})
     assert result["final_urgency"] == "unknown" and result["mode"] == "fallback"
     assert len(clarify({"battery_pct": 2}, None)) == 1
@@ -133,6 +144,36 @@ def test_output_validation_and_live_errors(monkeypatch):
     monkeypatch.setattr("app.intelligence.Groq", FailedGroq)
     failure = process({"text": "Help.", "category": "other"})
     assert failure["state"] == "failed" and "diagnostic" not in failure["warning"]
+
+
+def test_count_requires_evidence_for_the_number():
+    output = {
+        "summary_en": "Draft", "summary_ms": "Draf", "translated_en": "Draft", "translated_ms": "Draf",
+        "people_count": 7, "battery_pct": 2,
+        "evidence": [
+            {"field": "people_count", "value": "7", "source_excerpt": "Three people"},
+            {"field": "battery_pct", "value": "2", "source_excerpt": "2% battery"},
+        ],
+    }
+    result = parse_output(json.dumps(output), "Three people. 2% battery.")
+    assert result.people_count is None and result.battery_pct == 2
+
+
+def test_pending_case_is_recovered_once_and_unexpected_failure_is_safe(client, monkeypatch):
+    result = client.post("/api/reports", json=report(), headers=caller)
+    case_id = result.json()["id"]
+    with Session.begin() as db:
+        db.get(Case, case_id).processing_status = "pending"
+    calls = []
+    def unavailable(*args):
+        calls.append(args)
+        raise RuntimeError("private diagnostics")
+    monkeypatch.setattr("app.main.process", unavailable)
+    route = "/api/reports/" + case_id + "/status"
+    assert client.get(route, headers=caller).json()["processing_status"] == "pending"
+    failure = client.get(route, headers=caller).json()
+    assert failure["processing_status"] == "failed" and len(calls) == 1
+    assert "private diagnostics" not in json.dumps(failure)
 
 
 def test_reset_excludes_non_demo_rows(client):
