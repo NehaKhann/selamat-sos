@@ -96,3 +96,13 @@ The Vercel configuration contains the SPA route rewrites and conservative respon
 - The measured browser journey took 47 ms from caller action to receipt, 70 ms to bilingual display, 297 ms from responder sign-in to case visibility and 2,558 ms from reconnect to case visibility. Mock backend analysis recorded 0 ms at millisecond resolution. These are single local observations.
 - The evaluation ran 12 fictional cases. Groq was unconfigured, so live AI and voice transcription remain unverified. The Mandarin demonstration used the labelled mock fixture.
 - See the [screenshot index](docs/screenshots/INDEX.md) for 15 browser captures from this run.
+
+## Final independent handover gate
+
+On 5 December 2026, the private remote was cloned into a separate directory with fresh environment files, dependencies and SQLite data. The first clean setup resolved SQLAlchemy 2.1.10, whose native extension was blocked by the Windows application-control policy. Pinning SQLAlchemy 2.1.9 restored setup on that host. Setup migrated SQLite, seeded six fictional cases and built the frontend. Both loopback services started with a newly chosen test password and no copied owner credentials, database or Groq key.
+
+Ruff, ESLint, TypeScript and the production build passed. Pytest passed 22 tests and Vitest passed 4. The full Chrome suite passed 4 of 4 in 17.5 seconds. It exercised the fictional Mandarin caller-to-responder scenario, bilingual structured evidence, map marker, simulated status, Survival Mode and reconnect, plus synthetic voice recording, GPS denial and emulated coordinates, clarification and retry. The first clean-checkout Mandarin journey displayed the receipt in 47 ms, bilingual output in 97 ms and the queued case in the console 2,510 ms after reconnect. All 15 mandatory team links were checked against existing Markdown files.
+
+The clone authenticated using the verified repository account. The local demo needs each operator's own dispatcher password and runs without provider credentials. A teammate account still needs an accepted collaborator invitation and a rehearsal on the presentation laptop. Live Groq text and transcription, hosted services and physical handset behavior remain unverified. The clean npm install reported one moderate advisory.
+
+Three clean-checkout Mandarin mock rehearsals passed (3/3). Receipt times were 47, 68 and 136 ms. Bilingual display times were 97, 94 and 150 ms. Reconnect-to-console times were 2,510, 2,620 and 2,546 ms.

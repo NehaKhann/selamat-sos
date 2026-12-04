@@ -15,3 +15,5 @@
 - [x] Re-run fresh backend, frontend and browser checks and verify persisted state after server restart.
 - [ ] Verify live Groq text/audio and Neon under approved credentials.
 - [ ] Verify hosted routing, real-device sharing, physical microphone permissions and assistive technology.
+
+- [x] Verify final source in a separate checkout, fix the clean Windows startup regression and verify all 15 team documentation links.

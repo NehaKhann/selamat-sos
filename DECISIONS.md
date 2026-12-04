@@ -13,3 +13,7 @@
 ## Audit decisions
 
 Use an atomic pending-to-processing claim to avoid duplicate provider work when polling or replay recovers a saved report. Classify history-only keyword matches conservatively and require matching numerical evidence. Keep Vercel rewrites specific to declared routes, and resolve Render paths relative to the standalone repository.
+
+## 5 December 2026 clean setup
+
+Pin SQLAlchemy to 2.1.9 after a freshly resolved 2.1.10 native extension was blocked by Windows application control. The pinned version passed setup, database migration and the local release checks.

@@ -13,3 +13,5 @@ Confirmed the core flow in a fresh SQLite database, including restart persistenc
 ## 5 December 2026 refinement
 
 Updated the mobile SOS flow, EIEE evidence display and Responder Console. See [test results](TEST_RESULTS.md) for the final browser run and live Groq limitation.
+
+A remote clone exposed a Windows startup regression in the newly resolved SQLAlchemy build. Pinned the verified version and repeated clean setup and browser acceptance. See [test results](TEST_RESULTS.md).

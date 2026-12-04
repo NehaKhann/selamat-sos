@@ -11,6 +11,14 @@ SELAMAT SOS helps a caller prepare an emergency message when language, location 
 
 Stage checklist: accept GitHub access, test the backup ZIP, start on the presenter laptop, verify [Caller](http://127.0.0.1:5173/) and [Dispatcher](http://127.0.0.1:5173/dispatch/login), share the correct browser tab, and rehearse the mock fallback. Never place a test call to 999.
 
+## Release and engineering records
+
+- [Team handover](TEAM_HANDOVER.md)
+- [Engineering handover](HANDOVER.md)
+- [Requirements audit](REQUIREMENTS_AUDIT.md)
+- [Final release report](FINAL_RELEASE_REPORT.md)
+- [Test results](TEST_RESULTS.md)
+
 ## Final product positioning
 
 **SELAMAT SOS — AI-Powered Emergency Communication Bridge**
