@@ -6,6 +6,50 @@ import { request, type WeatherForecast } from './api'
 
 type Feed<T> = {status:'available'|'stale'|'unavailable';items:T[];sources:{attribution:string;dataset:string;license:string;retrieved_at:string;stale:boolean}[];message?:string}
 type Warning = {type:string;issued_at?:string|null;valid_from?:string|null;valid_to?:string|null;heading?:string;text?:string;instruction?:string;heading_bm?:string;text_bm?:string;instruction_bm?:string;source:string}
+const fallbackAreas=[
+ {area:'Alor Setar',latitude:6.1248,longitude:100.3678},{area:'George Town',latitude:5.4141,longitude:100.3288},
+ {area:'Johor Bahru',latitude:1.4927,longitude:103.7414},{area:'Kota Bharu',latitude:6.1254,longitude:102.2381},
+ {area:'Kota Kinabalu',latitude:5.9804,longitude:116.0735},{area:'Kuala Lumpur',latitude:3.139,longitude:101.6869},
+ {area:'Kuala Terengganu',latitude:5.3302,longitude:103.1408},{area:'Kuantan',latitude:3.8077,longitude:103.326},
+ {area:'Kuching',latitude:1.5533,longitude:110.3592},{area:'Malacca City',latitude:2.1896,longitude:102.2501},
+ {area:'Seremban',latitude:2.7258,longitude:101.9424},{area:'Shah Alam',latitude:3.0738,longitude:101.5183}
+]
+function weatherDescription(code:number){
+ if(code===0)return 'Clear sky'
+ if(code<=3)return 'Partly cloudy to overcast'
+ if(code===45||code===48)return 'Fog'
+ if(code<=57)return 'Drizzle'
+ if(code<=67)return 'Rain'
+ if(code<=77)return 'Snow'
+ if(code<=82)return 'Rain showers'
+ if(code<=86)return 'Snow showers'
+ if(code>=95)return 'Thunderstorm'
+ return 'Weather conditions unavailable'
+}
+async function secondaryForecast():Promise<Feed<WeatherForecast>>{
+ const query=new URLSearchParams({latitude:fallbackAreas.map(item=>item.latitude).join(','),longitude:fallbackAreas.map(item=>item.longitude).join(','),daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',timezone:'Asia/Kuala_Lumpur',forecast_days:'7'})
+ const response=await fetch(`https://api.open-meteo.com/v1/forecast?${query}`,{signal:AbortSignal.timeout(10000),cache:'no-store'})
+ if(!response.ok)throw new Error('Secondary forecast unavailable')
+ const payload=await response.json() as Record<string,unknown>|Record<string,unknown>[]
+ const results=Array.isArray(payload)?payload:[payload]
+ if(results.length!==fallbackAreas.length)throw new Error('Secondary forecast response did not match requested locations')
+ const items=results.flatMap((result,index)=>{
+  const daily=result.daily as Record<string,unknown>|undefined
+  const dates=daily?.time, codes=daily?.weather_code, highs=daily?.temperature_2m_max, lows=daily?.temperature_2m_min, rain=daily?.precipitation_probability_max
+  if(!Array.isArray(dates)||!Array.isArray(codes))return []
+  return dates.flatMap((date,day)=>{
+   if(typeof date!=='string')return []
+   const code=typeof codes[day]==='number'?codes[day] as number:-1
+   const probability=Array.isArray(rain)&&typeof rain[day]==='number'?`, ${rain[day]}% precipitation probability`:''
+   return [{area:fallbackAreas[index].area,date,summary:`${weatherDescription(code)}${probability}`,
+    min_temp_c:Array.isArray(lows)&&typeof lows[day]==='number'?lows[day] as number:null,
+    max_temp_c:Array.isArray(highs)&&typeof highs[day]==='number'?highs[day] as number:null,source:'Open-Meteo'}]
+  })
+ })
+ if(!items.length)throw new Error('Secondary forecast returned no daily data')
+ const retrieved_at=new Date().toISOString()
+ return {status:'available',items,sources:[{attribution:'Forecast by Open-Meteo.com; approximate city-center model output, not an official MET Malaysia forecast or warning.',dataset:'Secondary Malaysian city forecast',license:'CC BY 4.0',retrieved_at,stale:false}]}
+}
 const savedArea=()=>{try{return localStorage.getItem('sos-weather-area')||''}catch{return ''}}
 
 export function WeatherGuard(){
@@ -18,7 +62,12 @@ export function WeatherGuard(){
  const chooseArea=(value:string)=>{setArea(value);try{localStorage.setItem('sos-weather-area',value)}catch{/* Selection still works for this visit. */}}
  useEffect(()=>{
   const controller=new AbortController()
-  void request<Feed<WeatherForecast>>('/api/weather/forecast',{signal:controller.signal}).then(setForecasts).catch(()=>setForecastFailed(true))
+  void request<Feed<WeatherForecast>>('/api/weather/forecast',{signal:controller.signal}).then(async primary=>{
+   if(primary.status!=='unavailable'&&primary.items.length){setForecasts(primary);return}
+   try{setForecasts(await secondaryForecast())}catch{setForecastFailed(true)}
+  }).catch(async()=>{
+   try{setForecasts(await secondaryForecast())}catch{setForecastFailed(true)}
+  })
   void request<Feed<Warning>>('/api/weather/warnings',{signal:controller.signal}).then(setWarnings).catch(()=>setWarningsFailed(true))
   return()=>controller.abort()
  },[])
@@ -32,7 +81,7 @@ export function WeatherGuard(){
  const fresh=(feed?:Feed<unknown>)=>feed?.sources[0]
  const forecastSource=fresh(forecasts);const warningSource=fresh(warnings)
  const formatTime=(value?:string|null)=>value?new Date(value).toLocaleString(locale==='ms'?'ms-MY':'en-MY',{timeZone:'Asia/Kuala_Lumpur'}):t('weatherNotProvided')
- return <details className="weather-guard panel stack">
+ return <details id="weather-guard" className="weather-guard panel stack">
   <summary><span className="weather-guard-icon"><CloudSun size={19} aria-hidden="true"/></span><span><strong>{t('weatherTitle')}</strong><small>{t('weatherIntro')}</small></span></summary>
   <div className="weather-guard-section">
    <div className="split"><h3>{t('weatherForecast')}</h3>{forecastSource&&<small>{t(forecastSource.stale?'weatherStale':'weatherUpdated',{time:new Date(forecastSource.retrieved_at).toLocaleString(locale==='ms'?'ms-MY':'en-MY',{timeZone:'Asia/Kuala_Lumpur'})})}</small>}</div>

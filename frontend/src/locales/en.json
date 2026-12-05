@@ -182,5 +182,7 @@
   "quality": "Graphics quality",
   "illustration": "Illustrative flood simulation — not a forecast or real-time flood assessment.",
   "wxScene": "Weather illustration",
-  "sceneFailed": "3D unavailable."
+  "sceneFailed": "3D unavailable.",
+  "dark": "Dark",
+  "light": "Light"
 }
