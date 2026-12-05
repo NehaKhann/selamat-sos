@@ -93,3 +93,9 @@ Two additional Mandarin cases completed through the caller and authenticated res
 - Live transcript captions use browser `SpeechRecognition` when available, after the caller checks consent; unsupported browsers keep recording available and show an explanation. The caller can copy the transcript into the editable report. No external transcription API was added, and live microphone behavior was not browser-tested.
 - Malaysia weather warnings remain sourced from the existing official feed. During an outage the UI now links to MET Malaysia's official warning page; no independent secondary warning API was verified, so no forecast is presented as an alert.
 - Frontend ESLint, strict TypeScript, Vitest (4 tests) and production build passed. `git diff --check` passed. Vite reported ignored third-party `use client` directives and a 1,329.60 kB uncompressed main chunk. No Playwright run was performed for this UI change.
+
+## 6 December 2026 demo video page
+
+- Copied the provided 31,690,667-byte MP4 into `frontend/public/selamat-sos-demo.mp4`; the Downloads original remains in place.
+- Restored `/demo` as a video walkthrough page and placed the Demo navigation link between Get help and Weather forecast. The page labels video provenance and AI content as unverified, explains that reports are fictional and dispatcher actions simulated, and directs real emergencies to a user-initiated 999 call.
+- Frontend ESLint passed. `npm run build` passed and emitted `frontend/dist/selamat-sos-demo.mp4` at 31,690,667 bytes. Vite reported ignored third-party `use client` directives and the existing large-chunk advisory. Vitest and browser E2E were not run for this change.
