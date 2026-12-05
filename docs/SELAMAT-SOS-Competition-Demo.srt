@@ -1,0 +1,47 @@
+1
+00:00:00,420 --> 00:00:11,263
+When a family is trapped in a flood, language, location and a failing phone
+can make it harder to share the facts. Team SELAMAT built SELAMAT SOS to help.
+
+2
+00:00:13,420 --> 00:00:23,973
+In this fictional Mandarin report, three family members are trapped in a car.
+The water is rising, the signal is weak and the phone has two percent battery.
+
+3
+00:00:28,420 --> 00:00:37,853
+The caller adds fictional coordinates, reviews the text, gives consent and
+sends it. The server returns a private case reference.
+
+4
+00:00:41,420 --> 00:00:52,267
+The labelled mock fixture shows English and Bahasa Melayu summaries. It also
+organizes the facts, including the trapped count, vehicle, hazards and
+
+5
+00:00:52,267 --> 00:00:52,858
+battery.
+
+6
+00:00:54,420 --> 00:01:04,823
+The authenticated responder opens the same case and checks the map. The
+original and evidence are available to review. Attention flags are advisory.
+
+7
+00:01:06,420 --> 00:01:14,143
+The responder acknowledges the report and simulates dispatch. The caller sees
+the status update on the same case.
+
+8
+00:01:18,420 --> 00:01:24,798
+The status is a simulation. The prototype does not contact emergency services.
+
+9
+00:01:26,420 --> 00:01:35,503
+Survival Mode can queue a consented text report offline. The draft stays
+unsent until the connection returns and the server acknowledges it.
+
+10
+00:01:38,420 --> 00:01:46,753
+Prototype — not connected to real emergency services. In a real emergency,
+call 999.

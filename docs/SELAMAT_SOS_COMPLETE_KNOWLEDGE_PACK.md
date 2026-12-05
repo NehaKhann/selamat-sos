@@ -41,6 +41,8 @@ Confirm the current official handbook, rubric, deadlines and submission fields w
 
 ## Actual screenshot references
 
+The [private release](https://github.com/NehaKhann/selamat-sos/releases/tag/v1.0.4-hackathon) includes the complete walkthrough and the shorter competition demo. The [recording guide](VIDEO_RECORDING_GUIDE.md) links both scripts and SRT files and explains how to reproduce the footage. The presentation pack includes these text assets.
+
 - [Mobile home](refinement-screenshots/01-caller-home-mobile.png)
 - [Bilingual caller result](refinement-screenshots/05-bilingual-confirmation.png)
 - [Responder view](refinement-screenshots/07-dispatch-dashboard-map-detail.png)

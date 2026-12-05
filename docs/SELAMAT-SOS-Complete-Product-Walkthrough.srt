@@ -1,0 +1,215 @@
+1
+00:00:00,420 --> 00:00:09,987
+Picture a family trapped in a vehicle during a Malaysian flood. They know what
+is happening, but the phone is nearly flat and the person reviewing the report
+
+2
+00:00:09,987 --> 00:00:11,633
+may speak another language.
+
+3
+00:00:12,183 --> 00:00:19,751
+That anonymized flood experience inspired SELAMAT SOS, an AI-powered emergency
+communication bridge.
+
+4
+00:00:21,420 --> 00:00:30,183
+On the caller screen, choose English, Bahasa Melayu, Mandarin or Tamil. The
+language controls are visible near the top.
+
+5
+00:00:30,733 --> 00:00:39,535
+The caller can prepare a message in a language they are comfortable using. The
+prototype keeps the original wording for the person reviewing it.
+
+6
+00:00:41,420 --> 00:00:50,458
+The red SOS microphone starts a recording after permission is granted. The
+timer and stop button show when the microphone is active.
+
+7
+00:00:51,008 --> 00:01:01,186
+Review or remove the audio before submitting. Storing the recording requires
+consent. Typing is also available if speaking is impractical.
+
+8
+00:01:03,420 --> 00:01:12,604
+The caller can enter a general location or opt in to sharing device
+coordinates. Here Chrome supplies an emulated exercise position with an
+
+9
+00:01:12,604 --> 00:01:16,172
+accuracy estimate of plus or minus twenty-five metres.
+
+10
+00:01:16,722 --> 00:01:24,240
+The accuracy describes the position estimate. The caller can remove the
+coordinates or use the manual field.
+
+11
+00:01:26,420 --> 00:01:36,695
+The simulator opens a fictional Mandarin report. Three family members are
+trapped in a vehicle. The floodwater is rising, the phone shows two percent
+
+12
+00:01:36,695 --> 00:01:38,832
+battery and the signal is weak.
+
+13
+00:01:39,382 --> 00:01:47,215
+The intake also accepts reports about fires, road accidents, medical
+incidents, crime and other emergencies.
+
+14
+00:01:49,420 --> 00:01:57,288
+For this exercise we select the clearly identified fictional coordinates, then
+review the original message before submitting.
+
+15
+00:01:57,838 --> 00:02:08,169
+The caller confirms the fictional exercise and explicitly sends the report.
+The server issues a case reference. Keep that reference in view when switching
+
+16
+00:02:08,169 --> 00:02:09,645
+to the responder side.
+
+17
+00:02:11,420 --> 00:02:18,408
+The Emergency Information Extraction Engine produces an English summary and a
+Bahasa Melayu summary when available.
+
+18
+00:02:18,958 --> 00:02:29,047
+This screen uses the labelled mock fixture. Separate structured fields carry
+information a reviewer can scan quickly, including the trapped count, rising
+
+19
+00:02:29,047 --> 00:02:31,750
+water, weak signal and remaining battery.
+
+20
+00:02:34,420 --> 00:02:40,143
+An authorized demo responder signs in and selects the same reference from the
+incoming queue.
+
+21
+00:02:40,693 --> 00:02:51,385
+The card suggests urgent human review. Local indicators such as entrapment or
+rising water may raise the attention flag. A person reviews the facts and
+
+22
+00:02:51,385 --> 00:02:52,731
+decides what to do.
+
+23
+00:02:54,420 --> 00:03:03,423
+Open Evidence excerpts to see the original words underneath an extracted
+value. The original Mandarin report remains available in the case.
+
+24
+00:03:03,973 --> 00:03:12,636
+Fields can be unknown. The interface distinguishes information supplied by the
+caller from information extracted by the system.
+
+25
+00:03:14,420 --> 00:03:22,758
+Open the map marker to check the case reference and location. The marker in
+this walkthrough uses fictional training coordinates.
+
+26
+00:03:23,308 --> 00:03:34,280
+If location is unavailable, the responder can read any manual location the
+caller supplied. Coordinates require a caller, device or exercise source.
+
+27
+00:03:36,420 --> 00:03:42,343
+The responder acknowledges the report, then uses the separate Simulate
+dispatch control.
+
+28
+00:03:42,893 --> 00:03:51,751
+These actions update the demo case only. They do not place a call, allocate a
+vehicle or contact an emergency service.
+
+29
+00:03:54,420 --> 00:04:00,173
+Back on the caller screen, the same case now shows the simulated dispatch
+status.
+
+30
+00:04:00,723 --> 00:04:07,696
+The browser checks for updates automatically so the caller can see the
+responder's actions on the original reference.
+
+31
+00:04:09,420 --> 00:04:17,903
+Here a different fictional report has a location but no people count. The app
+asks how many people are affected, if known.
+
+32
+00:04:18,453 --> 00:04:25,851
+The caller can skip the question. Clarification helps a human reviewer
+understand what is still uncertain.
+
+33
+00:04:27,420 --> 00:04:35,673
+Survival Mode keeps a report short and text based. Use it when the phone has
+little battery or the connection is unreliable.
+
+34
+00:04:36,223 --> 00:04:44,601
+The caller can consent to storing the draft on this device for retry. The
+interface separates that consent from sending the report.
+
+35
+00:04:47,420 --> 00:04:56,588
+We disconnect the browser and send the exercise report. It stays visibly
+queued on this device and unsent, even after reloading.
+
+36
+00:04:57,138 --> 00:05:05,091
+A queued message is not an acknowledgement from the server. Once the
+connection returns, the open app can retry it.
+
+37
+00:05:07,420 --> 00:05:14,813
+On reconnect the queued report reaches the demo server and gets a reference,
+which also appears in the responder queue.
+
+38
+00:05:15,363 --> 00:05:25,146
+The retry reuses the same submission identifier. The server uses that
+identifier to avoid recording duplicate cases for the same submission.
+
+39
+00:05:27,420 --> 00:05:36,502
+For this separate check the microphone receives a synthesized fictional
+recording. The Original-language transcript panel displays what the live
+
+40
+00:05:36,502 --> 00:05:38,142
+Whisper model transcribed.
+
+41
+00:05:38,692 --> 00:05:48,791
+Live Groq also returned bilingual summaries. Free-tier provider requests can
+be rate limited, so we recommend the labelled mock fixture for the stage
+
+42
+00:05:48,791 --> 00:05:49,740
+demonstration.
+
+43
+00:05:51,420 --> 00:06:02,030
+SELAMAT SOS is a local prototype with human oversight. Physical handset
+testing, accessibility review, multilingual quality review and hosted
+
+44
+00:06:02,030 --> 00:06:04,212
+operation remain future work.
+
+45
+00:06:04,762 --> 00:06:13,095
+Prototype — not connected to real emergency services. In a real emergency,
+call 999.

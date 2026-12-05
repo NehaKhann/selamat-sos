@@ -14,6 +14,8 @@ Open the [developer onboarding prompt](docs/DEVELOPER_MASTER_ONBOARDING_PROMPT.m
 
 ## I want to prepare the presentation
 
+Download the [complete product walkthrough](https://github.com/NehaKhann/selamat-sos/releases/download/v1.0.4-hackathon/SELAMAT-SOS-Complete-Product-Walkthrough.mp4) or [short competition demo](https://github.com/NehaKhann/selamat-sos/releases/download/v1.0.4-hackathon/SELAMAT-SOS-Competition-Demo.mp4) after accepting the private repository invitation. The [recording guide](docs/VIDEO_RECORDING_GUIDE.md) links narration, chapter timestamps and subtitles.
+
 Use the [presentation onboarding prompt](docs/PRESENTATION_MASTER_ONBOARDING_PROMPT.md), [knowledge pack](docs/SELAMAT_SOS_COMPLETE_KNOWLEDGE_PACK.md), [slide content](docs/PRESENTATION_CONTENT.md) and [screenshots](docs/screenshots/INDEX.md).
 
 ## I want to prepare project documentation

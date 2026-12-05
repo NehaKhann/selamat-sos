@@ -31,3 +31,6 @@ The Emergency Information Extraction Engine (EIEE) turns unstructured multilingu
 Attention flags support human interpretation and never trigger real dispatch. The mock exercise is explicitly labeled and live Groq requires verified credentials. Prototype — not connected to real emergency services. In a real emergency, call 999.
 
 In the core deck, call the flagship engine EIEE. Show the simple caller screen, the original Mandarin text, separate affected and trapped counts, the bilingual summaries and the human-review attention flag. Use flood as the founding story and mention the other categories.
+## Video assets
+
+Use the [competition demo](https://github.com/NehaKhann/selamat-sos/releases/download/v1.0.4-hackathon/SELAMAT-SOS-Competition-Demo.mp4) in the presentation or download it as the backup for the live stage demo. Use the [complete product walkthrough](https://github.com/NehaKhann/selamat-sos/releases/download/v1.0.4-hackathon/SELAMAT-SOS-Complete-Product-Walkthrough.mp4) to prepare the team. The flagship Mandarin flow is labelled mock. Chapter times, narration and subtitles are available from the [recording guide](VIDEO_RECORDING_GUIDE.md).
