@@ -99,16 +99,24 @@ export function Caller(){
  return <div className="caller caller-home"><section className="editorial-hero"><div className="hero-title"><span className="eyebrow"><Radio size={15}/>{t('heroEyebrow')}</span><h1>{t('heroTitle')}<span aria-hidden="true">.</span></h1></div><div className="hero-aside"><span className="plus-mark" aria-hidden="true">+</span><p>{t('heroAside')}</p><em>{t('heroNote')}</em></div></section>
   <Notice/>
   {!review&&<section className="help-hub" aria-label={t('category')}><div className="emergency-card"><span className="section-kicker">● &nbsp;{t('emergencyQuestion')}</span><div className="emergency-main"><div><h2>{t('emergencyHeading')}</h2><p>{t('emergencyCopy')}</p></div><Call999/></div><div className="emergency-foot"><span>{t('emergencyNumber')} <strong>999</strong></span><span>{t('callHint')}</span></div></div><div className="service-card"><span className="section-kicker">{t('chooseHelp')}</span><div className="service-list">{categories.map((item,index)=>{const Icon=icons[index];return <button type="button" key={item} aria-pressed={category===item} onClick={()=>{setCategory(item);document.getElementById('report-text')?.focus()}}><Icon aria-hidden="true"/><span><strong>{t(item)}</strong><small>{t(`${item}Hint`)}</small></span><span className="service-arrow" aria-hidden="true">↗</span></button>})}</div></div></section>}
+<<<<<<< Updated upstream
   {!review&&!survival&&<><label className="check"><input type="checkbox" checked={audioConsent} onChange={e=>setAudioConsent(e.target.checked)}/>{t('audioConsent')}</label><Recorder change={value=>{setAudio(value);if(!value&&audio)setAudioConsent(false)}} audio={audio} onBusy={setAudioBusy} transcribe={audioConsent} language={language}/></>}
+=======
+  {!review&&!survival&&<><label className="check"><input type="checkbox" checked={audioConsent} onChange={e=>setAudioConsent(e.target.checked)}/>{t('audioConsent')}</label><Recorder change={value=>{setAudio(value);if(!value)setAudioConsent(false)}} audio={audio} onBusy={setAudioBusy} transcribe={audioConsent} language={language}/></>}
+>>>>>>> Stashed changes
   <div className="language-pills" role="group" aria-label={t('language')}>
    {([['ms','Bahasa Melayu'],['en','English'],['zh','中文'],['ta','தமிழ்']] as const).map(([code,label])=>
     <button type="button" key={code} lang={code} aria-pressed={i18n.resolvedLanguage===code} onClick={()=>void i18n.changeLanguage(code)}>{label}</button>)}
   </div>
   {constrained&&!survival&&<p className="low" role="status"><SignalLow size={18}/>{t('compact')} · {t('survival')}</p>}
   <section className="panel mode"><div><h2>{t('survival')}</h2><p className="muted">{t('compact')}</p></div><label className="switch"><input type="checkbox" role="switch" aria-label={t('survival')} checked={survival} disabled={review||audioBusy} onChange={e=>setSurvival(e.target.checked)}/><span aria-hidden="true"/></label></section>
-  {review?<section className="panel stack"><div className="split"><h2>{t('review')}</h2><button className="button secondary" onClick={()=>setReview(false)} disabled={working}>{t('edit')}</button></div>
+  {review?<section id="report" className="panel stack"><div className="split"><h2>{t('review')}</h2><button className="button secondary" onClick={()=>setReview(false)} disabled={working}>{t('edit')}</button></div>
    <p className="tag">{t(category)}</p><p className="original">{text||t('voice')}</p>
+<<<<<<< Updated upstream
    <Location report={preview}/><NearbyStations/><p>{t('people')}: {people||t('unknown')} · {t('battery')}: {battery||t('unknown')} · {t('network')}: {t(network)}</p>
+=======
+   <section id="location" className="location-block"><div className="location-heading"><div><span className="section-kicker">01 / {t('locationStep')}</span><h2>{t('locationHeadline')}</h2></div><MapPin aria-hidden="true"/></div><Location report={preview}/><NearbyStations/></section><p>{t('people')}: {people||t('unknown')} · {t('battery')}: {battery||t('unknown')} · {t('network')}: {t(network)}</p>
+>>>>>>> Stashed changes
    {optional.filter(key=>details[key]!=null).map(key=><p key={key}>{t(labels[key])}: {t(details[key]?'yes':'no')}</p>)}
    {survival&&<p className="muted">{bytes} bytes / 1 KB</p>}
    <label className="check"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/>{t('consent')}</label>
@@ -122,7 +130,11 @@ export function Caller(){
    {gpsError&&<p role="alert">{t('gpsError')}</p>}
    {location&&<div className="location-result"><Location report={preview}/><button type="button" className="button secondary" onClick={()=>setLocation(undefined)}>{t('delete')} · {t('gpsCaptured')}</button></div>}
    <label className="manual-location">{t('manual')}<input value={manual} onChange={e=>setManual(e.target.value)} maxLength={180}/></label><NearbyStations/><p className="privacy-note"><MapPin size={15} aria-hidden="true"/>{t('locationPrivacy')}</p></section>
+<<<<<<< Updated upstream
    <details><summary>{t('more')} · {t(category)}</summary><div className="stack">
+=======
+   <details className="more-details"><summary className="more-summary"><span className="more-summary-label">{t('more')}</span><span className="more-summary-category">{t(category)}</span><span className="more-chevron" aria-hidden="true"/></summary><div className="stack more-content">
+>>>>>>> Stashed changes
    <div className="columns three"><label>{t('people')}<input inputMode="numeric" value={people} onChange={e=>setPeople(e.target.value)}/></label><label>{t('battery')}<input inputMode="numeric" value={battery} onChange={e=>setBattery(e.target.value)}/></label>
    <label>{t('network')}<select value={network} onChange={e=>setNetwork(e.target.value)}>{['unknown','stable','weak','offline'].map(value=><option key={value} value={value}>{t(value)}</option>)}</select></label></div>
    {!survival&&<div className="columns">{optional.map(key=><label key={key}>{t(labels[key])}<select value={details[key]==null?'':String(details[key])} onChange={e=>setDetails(value=>({...value,[key]:e.target.value===''?undefined:e.target.value==='true'}))}><option value="">{t('unknown')}</option><option value="true">{t('yes')}</option><option value="false">{t('no')}</option></select></label>)}</div>}
