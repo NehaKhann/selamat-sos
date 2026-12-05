@@ -21,4 +21,4 @@ git commit -m "Describe the verified change"
 git push -u origin feature/short-task-name
 ```
 
-Open a pull request into `main` on GitHub. Describe the change, test results, screenshots where relevant and outstanding limitations. Ask a teammate to review before merging. Resolve conflicts on your branch with the other author, then rerun affected checks. Never force-push shared branches or copy your local database to a teammate. For invitations, the owner uses repository Settings, Collaborators, Add people, then chooses the confirmed account and grants Write where shown.
+Open a pull request into `main` on GitHub. Describe the change, test results, screenshots where relevant and outstanding limitations. Ask a teammate to review before merging. Resolve conflicts on your branch with the other author, then rerun affected checks. Never force-push shared branches or copy your local database to a teammate. The repository owner sends invitations manually through GitHub using repository Settings, Collaborators, Add people, then chooses the confirmed account and grants Write where shown.

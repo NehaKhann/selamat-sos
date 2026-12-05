@@ -4,7 +4,7 @@ SELAMAT SOS is a fictional emergency communication demo. A caller submits a repo
 
 ## Install and clone
 
-Use [Git for Windows](https://git-scm.com/download/win), [Node.js 24 and npm](https://nodejs.org/en/download), and [Python 3.12](https://www.python.org/downloads/) or [uv](https://docs.astral.sh/uv/getting-started/installation/). Chrome is recommended for the rehearsal. Accept the private repository invitation using your own GitHub account first.
+Use [Git for Windows](https://git-scm.com/download/win), [Node.js 24 and npm](https://nodejs.org/en/download), and [Python 3.12](https://www.python.org/downloads/) or [uv](https://docs.astral.sh/uv/getting-started/installation/). Chrome is recommended for the rehearsal. Wait for the repository owner to send the invitation manually through GitHub, then accept it using your own account.
 
 ```powershell
 git clone https://github.com/NehaKhann/selamat-sos.git

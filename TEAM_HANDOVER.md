@@ -1,6 +1,6 @@
 # Team handover
 
-**Private GitHub repository:** https://github.com/NehaKhann/selamat-sos. The owner confirmed the GitHub account `NehaKhann`. Teammates accept a collaborator invitation on their own account. [Access instructions](TEAM_ACCESS.md)
+**Private GitHub repository:** https://github.com/NehaKhann/selamat-sos. The owner confirmed the GitHub account `NehaKhann`. The repository owner sends collaborator invitations manually through GitHub. Teammates accept on their own accounts. [Access instructions](TEAM_ACCESS.md)
 
 ## Start, rehearse and stop
 
@@ -14,7 +14,7 @@ The [release report](FINAL_RELEASE_REPORT.md) records SQLite, frontend/backend c
 
 The executable handover checkpoint is `52e44a7a5c4fdc14303b73346c7156b10d763b4e`. A fresh local Git clone installed both dependency sets, migrated a new SQLite database, seeded six fictional cases, started both services through the scripts, and passed the complete Chrome caller-to-dispatcher rehearsal. The stop script closed only its two tracked processes. Another local run passed 21 backend tests, 4 frontend tests and all 4 Chrome cases. The clean install reported a moderate [i18next advisory](https://github.com/advisories/GHSA-6jcc-5g8w-32mx). It remains pinned for this release, and the production security status is unverified.
 
-The release tag is `v1.0.3-hackathon`. Use `git rev-parse v1.0.3-hackathon^{commit}` to resolve the tagged commit including this handover record. The local backup is `SELAMAT-SOS-HACKATHON-RELEASE.zip` in the project root. It is generated from tracked source and excluded from Git. See the repository Actions tab for remote CI runs. Windows automation was exercised. POSIX startup scripts and Docker execution are deferred.
+The release tag is `v1.0.4-hackathon`. Use `git rev-parse v1.0.4-hackathon^{commit}` to resolve the tagged commit including this handover record. The local backup is `SELAMAT-SOS-HACKATHON-RELEASE.zip` in the project root. It is generated from tracked source and excluded from Git. See the repository Actions tab for remote CI runs. Windows automation was exercised. POSIX startup scripts and Docker execution are deferred.
 
 ## Presentation checklist
 
@@ -43,4 +43,4 @@ The separate remote checkout passed clean installation and the full local Chrome
 
 ## Zero-context packages
 
-Download the presentation pack or source backup from the [private release](https://github.com/NehaKhann/selamat-sos/releases/tag/v1.0.3-hackathon). Both are also generated in the owner's local project root. These archives do not include credentials. Read the [role prompts and handover hub](TEAM_README.md).
+Download the presentation pack or source backup from the [private release](https://github.com/NehaKhann/selamat-sos/releases/tag/v1.0.4-hackathon). Both are also generated in the owner's local project root. These archives do not include credentials. Read the [role prompts and handover hub](TEAM_README.md).

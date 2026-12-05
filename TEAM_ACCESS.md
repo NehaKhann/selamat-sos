@@ -8,4 +8,4 @@ Repository: https://github.com/NehaKhann/selamat-sos. This is private. Each team
 4. Open PowerShell and run `git clone https://github.com/NehaKhann/selamat-sos.git`. Complete Git Credential Manager's browser sign-in if prompted. Alternatively use `gh auth login`, choose GitHub.com and HTTPS, then `gh repo clone NehaKhann/selamat-sos`.
 5. Open [START_HERE.md](START_HERE.md). Never send the team the owner's credentials. If access fails, verify the signed-in account and invitation status.
 
-No teammates were invited during setup because their usernames were not supplied.
+The repository owner will send collaborator invitations manually through GitHub. Teammates should accept using their own GitHub account.

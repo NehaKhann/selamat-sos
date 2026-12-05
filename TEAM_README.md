@@ -2,7 +2,7 @@
 
 ## New to SELAMAT SOS? Start here
 
-Open [START_HERE.md](START_HERE.md) and [team handover](TEAM_HANDOVER.md).
+Open [START_HERE.md](START_HERE.md) and [team handover](TEAM_HANDOVER.md). The repository owner will manually send [GitHub collaborator invitations](TEAM_ACCESS.md).
 
 ## I want to run the application
 

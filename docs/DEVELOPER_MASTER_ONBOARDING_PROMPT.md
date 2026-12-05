@@ -17,7 +17,7 @@ All exercise data must be fictional. Preserve original text/audio, provenance, u
 
 ## Set up from zero on Windows
 
-1. Have the owner invite your exact GitHub username. Accept with your own account. Install Git, Node.js 24, Python 3.12 or uv, VS Code, and Chrome. Sign in using Git Credential Manager when prompted, or use your own GitHub CLI login.
+1. The repository owner sends invitations manually through GitHub. Accept with your own account. Install Git, Node.js 24, Python 3.12 or uv, VS Code, and Chrome. Sign in using Git Credential Manager when prompted, or use your own GitHub CLI login.
 2. Use PowerShell in your workspace.
 
 ```powershell
