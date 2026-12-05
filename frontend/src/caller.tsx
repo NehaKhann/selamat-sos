@@ -97,7 +97,7 @@ export function Caller(){
  }
  return <div className="caller"><div className="hero"><div><span className="eyebrow"><Radio size={16}/> AI-POWERED EMERGENCY COMMUNICATION BRIDGE</span><h1>{t('help')}</h1><p className="brand-slogan">Every language. Every second. Every life matters.</p><p>{t('tagline')}</p></div><Call999/></div>
   <Notice/>
-  {!review&&!survival&&<Recorder change={value=>{setAudio(value);if(!value)setAudioConsent(false)}} audio={audio} onBusy={setAudioBusy}/>}
+  {!review&&!survival&&<><label className="check"><input type="checkbox" checked={audioConsent} onChange={e=>setAudioConsent(e.target.checked)}/>{t('audioConsent')}</label><Recorder change={value=>{setAudio(value);if(!value)setAudioConsent(false)}} audio={audio} onBusy={setAudioBusy} transcribe={audioConsent} language={language}/></>}
   <div className="language-pills" role="group" aria-label={t('language')}>
    {([['ms','Bahasa Melayu'],['en','English'],['zh','中文'],['ta','தமிழ்']] as const).map(([code,label])=>
     <button type="button" key={code} lang={code} aria-pressed={i18n.resolvedLanguage===code} onClick={()=>void i18n.changeLanguage(code)}>{label}</button>)}
@@ -113,7 +113,6 @@ export function Caller(){
    {(survival||offline)&&(!audio||survival)&&<label className="check"><input type="checkbox" checked={allowQueue} onChange={e=>setAllowQueue(e.target.checked)}/>{t('saveOffline')}</label>}
    <button className="button primary" disabled={!consent||working} onClick={()=>void submit()}>{working?t('preparing'):t('send')}</button><Share report={preview}/>
   </section>:<form className="panel stack" onSubmit={verify}>
-   {!survival&&audio&&<label className="check"><input type="checkbox" checked={audioConsent} onChange={e=>setAudioConsent(e.target.checked)}/>{t('audioConsent')}</label>}
    <label>{t('describe')}<textarea rows={4} value={text} onChange={e=>setText(e.target.value)} maxLength={1500} placeholder={t('fictional')}/></label>
    <div className="actions"><button type="button" className="button location-action" disabled={locating} onClick={capture}><MapPin size={19}/>{t('gps')}</button>
     {scenario&&<button type="button" className="button secondary" onClick={()=>setLocation({latitude:3.057,longitude:101.7,location_timestamp:new Date().toISOString(),location_source:'fictional'})}>Use fictional training coordinates</button>}</div>
