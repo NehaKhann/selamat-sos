@@ -2,7 +2,7 @@
 
 from datetime import UTC, datetime
 from threading import Lock
-from time import monotonic
+from time import monotonic, sleep
 from zoneinfo import ZoneInfo
 
 import httpx
@@ -30,9 +30,20 @@ def _fetch(name: str, path: str, ttl: int):
         if cached and cached[0] > now_mono:
             return cached[1], False, cached[2]
     try:
-        response = httpx.get(API + path, timeout=TIMEOUT, follow_redirects=False)
-        response.raise_for_status()
-        data = response.json()
+        for attempt in range(2):
+            response = httpx.get(API + path, timeout=TIMEOUT, follow_redirects=False)
+            if response.status_code == 429 or response.status_code >= 500:
+                retry_after = response.headers.get("Retry-After", "0.2")
+                try:
+                    delay = float(retry_after)
+                except ValueError:
+                    delay = 2.0
+                if attempt == 0 and 0 <= delay <= 1:
+                    sleep(delay)
+                    continue
+            response.raise_for_status()
+            data = response.json()
+            break
         if not isinstance(data, list) or not all(isinstance(row, dict) for row in data):
             raise ValueError("Unexpected feed response")
     except (httpx.HTTPError, ValueError):
@@ -116,13 +127,12 @@ def for_incident(case):
              "explanation": "No sufficiently precise supported weather area could be matched."}
     try:
         forecasts = forecast()
+    except ProviderUnavailable:
+        forecasts = {"status": "unavailable", "items": [], "sources": []}
+    try:
         warnings_data = warnings()
     except ProviderUnavailable:
-        return {"incident_id": case.id, "location_match": match, "observations": [], "forecast": [], "warnings": [],
-                "area_forecasts": [],
-                "summary": {"text": "Weather data temporarily unavailable.", "indicators": [],
-            "limitations": ["No weather facts were available from the official feed.", "Manual report location remains available in the case record for human review."]},
-                "sources": [], "status": "unavailable", "real_emergency": "For a real emergency in Malaysia, call 999."}
+        warnings_data = {"status": "unavailable", "items": [], "sources": []}
     area_text = (report.get("manual_location") or "").casefold().strip()
     candidates = forecasts["items"]
     area_parts = {part.strip() for part in area_text.split(",")}
@@ -156,6 +166,10 @@ def for_incident(case):
     limitations = ["This deterministic summary is advisory context for dispatcher review.",
                    "Active warning feed items are displayed for dispatcher area review; the warning feed does not provide structured coordinates for incident matching.",
                    "No verified live observation, rainfall accumulation, or river-level dataset is configured."]
+    if forecasts["status"] == "unavailable":
+        limitations.append("The official forecast feed is unavailable; no forecast was used.")
+    if warnings_data["status"] == "unavailable":
+        limitations.append("The official warning feed is unavailable; no warning conclusion was drawn.")
     if forecasts["status"] == "stale" or warnings_data["status"] == "stale":
         limitations.append("One or more provider responses are cached and marked stale.")
     return {"incident_id": case.id, "location_match": match, "observations": [], "forecast": selected_forecast,
@@ -163,5 +177,7 @@ def for_incident(case):
             "warnings": relevant_warnings, "summary": {"text": " ".join(summary_bits), "indicators": indicators,
             "limitations": limitations}, "sources": forecasts["sources"] + warnings_data["sources"],
             "feed_status": {"forecast": forecasts["status"], "warnings": warnings_data["status"]},
-            "status": "stale" if "stale" in (forecasts["status"], warnings_data["status"]) else "available",
+            "status": "unavailable" if forecasts["status"] == warnings_data["status"] == "unavailable"
+            else "partial" if "unavailable" in (forecasts["status"], warnings_data["status"])
+            else "stale" if "stale" in (forecasts["status"], warnings_data["status"]) else "available",
             "real_emergency": "For a real emergency in Malaysia, call 999."}

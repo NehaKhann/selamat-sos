@@ -18,8 +18,12 @@ Owner verification is pending. Use fictional details only. Before starting, foll
 | T12 | At /dispatch pick Tamil in **Scenario simulator**, click **Run exercise**, then inspect the Tamil original. | A new fictional row appears and marks urgency advisory. Simulating without authorization returns 401. | scenarios.py, main.py |
 | T13 | Configure Groq from DEPLOYMENT.md and use the account's active models. Try one fictional Mandarin text and sample audio. | Live mode should return an original-language transcript for voice and structured bilingual output. Missing keys and provider failures are labeled, with the case preserved. No claims of translation accuracy. | intelligence.py |
 | T14 | Resize caller and dispatcher to a mobile viewport and tab through the form. | Controls stay within the page and the focus outline is visible. No action relies on color alone. Capture any overlapping or inaccessible controls as defects. | styles.css |
+| T15 | On caller home, expand WeatherGuard. Select two available forecast areas, switch UI through all four languages, and test with the feed available, stale, unavailable, and empty (use provider mocks for non-live states). | Area choice changes forecast; attribution and retrieval time remain visible; stale/outage states are explicit; a missing warning does not imply safety; warning applicability remains unverified; text states when official forecast/warning wording is English or Bahasa Melayu. SOS form remains usable if weather requests fail. | weather.tsx, weather.py |
+| T16 | With a scratch database and mocked provider, make forecast succeed and warning fail, then reverse the outcome. Review the incident weather API. | Available context remains; status is partial; unavailable feed is called out in limitations. Both failing returns unavailable without affecting report submission. | weather.py, test_api.py |
 
 All owner rows remain pending until you record your results.
+
+For automated browser tests, configure a scratch SQLite database and write Playwright screenshots/traces only under ignored `frontend/test-results/`. Do not use the owner/demo database. Keep provider-mock, browser and hosted results in separate evidence groups. Live provider calls are a separate check and must use fictional data and authorized credentials.
 
 ## Additional regression walkthrough
 

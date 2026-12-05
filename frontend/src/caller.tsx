@@ -6,6 +6,7 @@ import { ApiError, canQueue, categories, payloadBytes, privateToken, request, se
 import { queue, readQueue, removeQueued, type Queued } from './queue'
 import { Call999, Intelligence, Location, Notice, Share, usePoll } from './shared'
 import { Recorder } from './recorder'
+import { WeatherGuard } from './weather'
 
 const icons=[Droplets,Flame,Car,Activity,ShieldAlert,AlertCircle]
 const optional=['injured','children','elderly','mobility_limitations'] as const
@@ -133,6 +134,7 @@ export function Caller(){
    {queued.length>0&&<button className="button secondary" disabled={queueBusy||offline} onClick={()=>void retry()}>{t('retry')}</button>}
    {submitted&&<Link to={'/case/'+submitted.id}>{submitted.reference}</Link>}
   </section>}
+  <WeatherGuard/>
  </div>
 }
 
