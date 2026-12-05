@@ -1,6 +1,7 @@
 import { createElement, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowUpRight, ExternalLink, Waves, TriangleAlert } from 'lucide-react'
+import { Visualization } from './visualization'
 
 const projectDashboard = 'https://jpsselgis.selangor.gov.my/portal/apps/opsdashboard/index.html#/c77f032296b345e0854405701c6f5c4f'
 const waterLevelSource = 'https://publicinfobanjir.water.gov.my/aras-air/data-paras-air/'
@@ -28,6 +29,8 @@ export function FloodModel() {
       <h1>See the water rise.</h1>
       <p>Explore an illustrative 3D flood scene and learn how JPS river-stage labels relate to official station readings.</p>
     </header>
+
+    <Visualization />
 
     <section className="flood-scene-card" aria-label="Interactive 3D flood scene">
       {createElement('model-viewer', {
