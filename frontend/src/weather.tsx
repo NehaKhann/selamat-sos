@@ -15,6 +15,7 @@ const fallbackAreas=[
  {area:'Seremban',latitude:2.7258,longitude:101.9424},{area:'Shah Alam',latitude:3.0738,longitude:101.5183}
 ]
 function weatherDescription(code:number){
+ if(code<0)return 'Weather conditions unavailable'
  if(code===0)return 'Clear sky'
  if(code<=3)return 'Partly cloudy to overcast'
  if(code===45||code===48)return 'Fog'
