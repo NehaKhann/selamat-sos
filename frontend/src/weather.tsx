@@ -1,3 +1,4 @@
+import { Visualization } from './visualization'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AlertTriangle, CloudSun } from 'lucide-react'
@@ -37,6 +38,7 @@ export function WeatherGuard(){
    <div className="split"><h3>{t('weatherForecast')}</h3>{forecastSource&&<small>{t(forecastSource.stale?'weatherStale':'weatherUpdated',{time:new Date(forecastSource.retrieved_at).toLocaleString(locale==='ms'?'ms-MY':'en-MY',{timeZone:'Asia/Kuala_Lumpur'})})}</small>}</div>
    {areas.length>0&&<label>{t('weatherArea')}<select value={area} onChange={event=>chooseArea(event.target.value)}>{areas.map(name=><option key={name}>{name}</option>)}</select></label>}
    {forecastUnavailable?<p role="status">{t('weatherUnavailable')}</p>:selected.length?<><div className="weather-guard-forecast">{selected.slice(0,7).map((item,index)=><article key={`${item.date}-${index}`}><strong>{item.date}</strong><span>{item.summary||[item.morning,item.afternoon,item.night].filter(Boolean).join(' · ')||t('weatherNoForecast')}</span>{item.min_temp_c!=null&&item.max_temp_c!=null&&<small>{item.min_temp_c}–{item.max_temp_c} °C</small>}</article>)}</div>{locale!=='ms'&&<small>{t('weatherForecastMalay')}</small>}</>:<p role="status">{forecasts?t('weatherNoForecast'):t('weatherLoading')}</p>}
+   {selected[0]?.summary && /^(tiada hujan$|hujan(?: |$)|ribut petir(?: |$))/i.test(selected[0].summary)&&<Visualization weather={/^tiada/i.test(selected[0].summary)?'dry':/^ribut/i.test(selected[0].summary)?'storm':'rain'}/>}
    {forecastSource&&<small>{forecastSource.attribution} {forecastSource.dataset} · {forecastSource.license}</small>}
   </div>
   <div className="weather-guard-section">

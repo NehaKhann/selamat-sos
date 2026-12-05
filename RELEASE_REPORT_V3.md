@@ -48,3 +48,6 @@ Follow [START_HERE.md](START_HERE.md) for local setup. Keep `MOCK_AI=true`, use 
 ## Reviewed GitHub merge preparation
 
 No commit, push, merge or PR was created. A review draft is in [PR_DESCRIPTION_V3.md](PR_DESCRIPTION_V3.md). Use an authorized writable checkout and feature branch, install dependencies, run [the release checklist](docs/IMPLEMENTATION_PLAN_V3.md), capture screenshots to ignored test output, and update the draft with the actual results. Do not merge automatically.
+
+## 3.1 local visualization increment
+The production build, frontend lint and four Vitest tests passed. Backend Ruff and all 30 Pytest tests passed. Four Chromium reporting regressions passed against fresh SQLite, including offline reconnect, simulated review and synthetic recording. An initial visualization test exposed a context-loss listener race during reset. After fixing it, both visualization tests passed, covering keyboard depth adjustment, reset, simulated context loss and Survival Mode navigation. The complete six-test suite was not repeated after that isolated fix. Physical-device FPS and assistive technology validation remain open. Presentation mode, hero, animated water and command schematic are deferred. Disable scene entry with VITE_ENABLE_3D=false and rebuild, or revert the feature commit. No migration is required.

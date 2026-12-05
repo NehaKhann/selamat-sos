@@ -1,0 +1,2 @@
+# Scene presentation
+Muted green terrain, warm roofs and blue water distinguish the scene elements. A numeric depth label accompanies the water. Camera controls use the existing button and form styles. Quality scales the render resolution from 0.75× to 1.5×. The default is 1×. Weather illustrations use a static sky and clouds. The recording indicator samples the existing microphone stream while recording.

@@ -174,5 +174,13 @@
   "weatherIssued": "Issued",
   "weatherValidFrom": "Valid from",
   "weatherValidTo": "Valid to",
-  "weatherNotProvided": "not provided"
+  "weatherNotProvided": "not provided",
+  "spatialView": "Explore in 3D",
+  "flatView": "2D view",
+  "waterHeight": "Water height",
+  "resetView": "Reset camera",
+  "quality": "Graphics quality",
+  "illustration": "Illustrative flood simulation — not a forecast or real-time flood assessment.",
+  "wxScene": "Weather illustration",
+  "sceneFailed": "3D unavailable."
 }

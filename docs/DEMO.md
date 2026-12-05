@@ -11,3 +11,5 @@
 ## Audit note
 
 Prior local demo and offline retry evidence is listed in `TEST_RESULTS.md`. The WeatherGuard update described in `TEST_RESULTS_V3.md` has not passed a new browser run yet. The expected Mandarin summary is labeled mock. An API interruption can also be demonstrated after consenting to the queue, since retryable service failures retain the draft.
+
+Open /flood-model, choose Explore in 3D, compare the 0.3 m and 2 m presets, then reset the camera. Read the simulation label alongside the depth. Enable Survival Mode on the caller page and revisit the explorer for the static view.

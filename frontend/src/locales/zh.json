@@ -174,5 +174,13 @@
   "weatherIssued": "发布时间",
   "weatherValidFrom": "有效期自",
   "weatherValidTo": "有效期至",
-  "weatherNotProvided": "未提供"
+  "weatherNotProvided": "未提供",
+  "spatialView": "探索三维场景",
+  "flatView": "二维视图",
+  "waterHeight": "水位高度",
+  "resetView": "重置相机",
+  "quality": "图像质量",
+  "illustration": "示意洪水模拟，并非预报或实时洪水评估。",
+  "wxScene": "天气示意图",
+  "sceneFailed": "三维视图不可用。"
 }

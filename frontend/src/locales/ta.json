@@ -174,5 +174,13 @@
   "weatherIssued": "வெளியிடப்பட்டது",
   "weatherValidFrom": "செல்லுபடியாகும் தொடக்கம்",
   "weatherValidTo": "செல்லுபடியாகும் முடிவு",
-  "weatherNotProvided": "வழங்கப்படவில்லை"
+  "weatherNotProvided": "வழங்கப்படவில்லை",
+  "spatialView": "3D காட்சி",
+  "flatView": "2D காட்சி",
+  "waterHeight": "நீர் உயரம்",
+  "resetView": "கேமராவை மீட்டமை",
+  "quality": "வரைகலைத் தரம்",
+  "illustration": "விளக்க வெள்ள உருவகப்படுத்தல். முன்னறிவிப்போ நேரடி வெள்ள மதிப்பீடோ அல்ல.",
+  "wxScene": "வானிலை விளக்கப்படம்",
+  "sceneFailed": "3D கிடைக்கவில்லை."
 }

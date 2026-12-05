@@ -13,6 +13,23 @@ export function Recorder({change,audio,onBusy,transcribe,language}:{change:(valu
  useEffect(()=>{active.current=true;return()=>{active.current=false;window.clearTimeout(timeout.current);speech.current?.stop();media.current?.getTracks().forEach(track=>track.stop())}},[])
  useEffect(()=>{if(!audio){setUrl(undefined);return}const link=URL.createObjectURL(audio);setUrl(link);return()=>URL.revokeObjectURL(link)},[audio])
  useEffect(()=>{if(!recording)return;const timer=window.setInterval(()=>setSeconds(value=>value+1),1000);return()=>window.clearInterval(timer)},[recording])
+ const orb=useRef<HTMLSpanElement>(null)
+ useEffect(()=>{
+  if(!recording||!media.current||!orb.current||!window.AudioContext||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  const context=new AudioContext()
+  const source=context.createMediaStreamSource(media.current)
+  const analyser=context.createAnalyser()
+  source.connect(analyser)
+  analyser.fftSize=256
+  const samples=new Uint8Array(analyser.fftSize)
+  const timer=window.setInterval(()=>{
+   if(document.hidden||!orb.current)return
+   analyser.getByteTimeDomainData(samples)
+   const peak=samples.reduce((max,n)=>Math.max(max,Math.abs(n-128)),0)
+   orb.current.style.transform='scale('+String(1+peak/256)+')'
+  },100)
+  return ()=>{clearInterval(timer);source.disconnect();analyser.disconnect();void context.close()}
+ },[recording])
  function stop(){if(machine.current?.state==='recording')machine.current.stop();speech.current?.stop()}
  async function start(){
   setWaiting(true);setFailed(false);setTranscript('');setSpeechFailed(false);onBusy(true)
@@ -38,7 +55,7 @@ export function Recorder({change,audio,onBusy,transcribe,language}:{change:(valu
   finally{if(active.current)setWaiting(false)}
  }
  return <div className="record"><p>{t('voice')}</p><div className="actions">
- {recording?<button type="button" className="button sos-mic recording" aria-label={t('stop')} onClick={stop}><CircleStop size={28} aria-hidden="true"/><strong>{t('stop')}</strong><span className="recording-time">{seconds}s</span></button>:<button type="button" className="button sos-mic" aria-label={t('start')} disabled={waiting} onClick={()=>void start()}><Mic size={32} aria-hidden="true"/><strong>SOS</strong><span>{t('start')}</span></button>}
+ {recording?<button type="button" className="button sos-mic recording" aria-label={t('stop')+' · '+seconds+'s'} onClick={stop}><span ref={orb} aria-hidden="true" className="voice-orb"/><CircleStop size={28} aria-hidden="true"/><strong>{t('stop')}</strong><span className="recording-time">{seconds}s</span></button>:<button type="button" className="button sos-mic" aria-label={t('start')} disabled={waiting} onClick={()=>void start()}><Mic size={32} aria-hidden="true"/><strong>SOS</strong><span>{t('start')}</span></button>}
  {audio&&!recording&&<button type="button" className="button secondary" onClick={()=>change(undefined)}><Trash2 size={17}/>{t('remove')}</button>}</div>
  {url&&<audio controls src={url}/>} {transcribe&&<div className="transcript" aria-live="polite"><strong>{t('transcriptTitle')}</strong>{transcript?<p className="original">{transcript}</p>:<p className="muted">{recording?t('transcriptListening'):speechFailed?t('transcriptBrowserUnavailable'):t('transcriptWaiting')}</p>}</div>} {failed&&<p role="alert">{t('audioError')}</p>}</div>
 }

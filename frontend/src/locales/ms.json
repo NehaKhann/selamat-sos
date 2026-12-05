@@ -174,5 +174,13 @@
   "weatherIssued": "Dikeluarkan",
   "weatherValidFrom": "Sah dari",
   "weatherValidTo": "Sah hingga",
-  "weatherNotProvided": "tidak diberikan"
+  "weatherNotProvided": "tidak diberikan",
+  "spatialView": "Teroka dalam 3D",
+  "flatView": "Paparan 2D",
+  "waterHeight": "Ketinggian air",
+  "resetView": "Tetapkan semula kamera",
+  "quality": "Kualiti grafik",
+  "illustration": "Simulasi banjir ilustratif, bukan ramalan atau penilaian banjir masa nyata.",
+  "wxScene": "Ilustrasi cuaca",
+  "sceneFailed": "3D tidak tersedia."
 }

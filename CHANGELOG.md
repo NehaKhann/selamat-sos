@@ -10,3 +10,6 @@
 - Added a backend regression test for an unavailable warning feed with available forecast data.
 - Added v3 audit, PRD, architecture, implementation plan, integration, testing and release records.
 - Verification is pending: npm/PyPI DNS failures prevented dependency installation and post-change test execution. See `TEST_RESULTS_V3.md`.
+
+## 3.1 immersive visualization
+Added an opt-in procedural neighbourhood with adjustable water depth, camera and resolution controls, forecast illustrations, context-loss fallback and a local recording amplitude indicator.
