@@ -11,6 +11,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@google/model-viewer": "^4.4.0",
     "@tailwindcss/vite": "^4",
     "i18next": "26.3.4",
     "idb": "^8",
