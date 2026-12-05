@@ -9,11 +9,12 @@ export function Notice(){const {t}=useTranslation();return <aside className="not
 export function Layout({children}:{children:ReactNode}){
  const {t,i18n}=useTranslation()
  return <><a className="skip" href="#main">Skip to content</a><header className="top"><div className="wrap nav">
-  <Link className="brand" to="/"><img src="/mark.svg" width="40" height="40" alt=""/><strong>SELAMAT <span>SOS</span></strong></Link>
-  <nav aria-label="Product"><Link to="/demo">Demo</Link><Link to="/about">About</Link><Link to="/dispatch">Responder</Link></nav>
+  <div className="brand-lockup"><Link className="brand" to="/"><img src="/mark.svg" width="40" height="40" alt=""/><strong>SELAMAT <span>SOS</span></strong></Link><span className="brand-note">{t('brandNote')}</span></div>
+  <nav aria-label="Product"><Link to="/#report">{t('navEmergency')}</Link><Link to="/#location">{t('navLocation')}</Link><Link to="/#safety-guides">{t('navGuides')}</Link><Link className="nav-responder" to="/dispatch">Responder</Link></nav>
+  <span className="availability"><span aria-hidden="true"/> {t('availability')}</span>
   <select className="language" aria-label={t('language')} value={i18n.resolvedLanguage||'en'} onChange={e=>void i18n.changeLanguage(e.target.value)}>
    <option value="en">English</option><option value="ms">Bahasa Melayu</option><option value="zh">简体中文</option><option value="ta">தமிழ்</option>
-  </select></div></header><main id="main" className="wrap">{children}</main><footer className="wrap footer"><span>SELAMAT SOS · Malaysia AI Hackathon 2026 prototype</span><Call999/></footer></>
+  </select></div></header><main id="main" className="wrap">{children}</main><footer className="wrap footer"><span>SELAMAT SOS · Malaysia AI Hackathon 2026 prototype</span><div className="footer-links"><Link to="/demo">{t('footerDemo')}</Link><Link to="/about">{t('footerAbout')}</Link></div><Call999/></footer></>
 }
 export function Location({report}:{report:Report}){
  const {t}=useTranslation()

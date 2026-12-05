@@ -6,6 +6,7 @@ import { ApiError, canQueue, categories, payloadBytes, privateToken, request, se
 import { queue, readQueue, removeQueued, type Queued } from './queue'
 import { Call999, Intelligence, Location, Notice, Share, usePoll } from './shared'
 import { Recorder } from './recorder'
+import { NearbyStations } from './nearby_stations'
 
 const icons=[Droplets,Flame,Car,Activity,ShieldAlert,AlertCircle]
 const optional=['injured','children','elderly','mobility_limitations'] as const
@@ -95,9 +96,10 @@ export function Caller(){
   }catch(e){setError(e instanceof ApiError&&i18n.resolvedLanguage==='en'?e.message:t('submitError'))}
   finally{setWorking(false)}
  }
- return <div className="caller"><div className="hero"><div><span className="eyebrow"><Radio size={16}/> AI-POWERED EMERGENCY COMMUNICATION BRIDGE</span><h1>{t('help')}</h1><p className="brand-slogan">Every language. Every second. Every life matters.</p><p>{t('tagline')}</p></div><Call999/></div>
+ return <div className="caller caller-home"><section className="editorial-hero"><div className="hero-title"><span className="eyebrow"><Radio size={15}/>{t('heroEyebrow')}</span><h1>{t('heroTitle')}<span aria-hidden="true">.</span></h1></div><div className="hero-aside"><span className="plus-mark" aria-hidden="true">+</span><p>{t('heroAside')}</p><em>{t('heroNote')}</em></div></section>
   <Notice/>
-  {!review&&!survival&&<Recorder change={value=>{setAudio(value);if(!value)setAudioConsent(false)}} audio={audio} onBusy={setAudioBusy}/>}
+  {!review&&<section className="help-hub" aria-label={t('category')}><div className="emergency-card"><span className="section-kicker">● &nbsp;{t('emergencyQuestion')}</span><div className="emergency-main"><div><h2>{t('emergencyHeading')}</h2><p>{t('emergencyCopy')}</p></div><Call999/></div><div className="emergency-foot"><span>{t('emergencyNumber')} <strong>999</strong></span><span>{t('callHint')}</span></div></div><div className="service-card"><span className="section-kicker">{t('chooseHelp')}</span><div className="service-list">{categories.map((item,index)=>{const Icon=icons[index];return <button type="button" key={item} aria-pressed={category===item} onClick={()=>{setCategory(item);document.getElementById('report-text')?.focus()}}><Icon aria-hidden="true"/><span><strong>{t(item)}</strong><small>{t(`${item}Hint`)}</small></span><span className="service-arrow" aria-hidden="true">↗</span></button>})}</div></div></section>}
+  {!review&&!survival&&<><label className="check"><input type="checkbox" checked={audioConsent} onChange={e=>setAudioConsent(e.target.checked)}/>{t('audioConsent')}</label><Recorder change={value=>{setAudio(value);if(!value&&audio)setAudioConsent(false)}} audio={audio} onBusy={setAudioBusy} transcribe={audioConsent} language={language}/></>}
   <div className="language-pills" role="group" aria-label={t('language')}>
    {([['ms','Bahasa Melayu'],['en','English'],['zh','中文'],['ta','தமிழ்']] as const).map(([code,label])=>
     <button type="button" key={code} lang={code} aria-pressed={i18n.resolvedLanguage===code} onClick={()=>void i18n.changeLanguage(code)}>{label}</button>)}
@@ -106,28 +108,28 @@ export function Caller(){
   <section className="panel mode"><div><h2>{t('survival')}</h2><p className="muted">{t('compact')}</p></div><label className="switch"><input type="checkbox" role="switch" aria-label={t('survival')} checked={survival} disabled={review||audioBusy} onChange={e=>setSurvival(e.target.checked)}/><span aria-hidden="true"/></label></section>
   {review?<section className="panel stack"><div className="split"><h2>{t('review')}</h2><button className="button secondary" onClick={()=>setReview(false)} disabled={working}>{t('edit')}</button></div>
    <p className="tag">{t(category)}</p><p className="original">{text||t('voice')}</p>
-   <Location report={preview}/><p>{t('people')}: {people||t('unknown')} · {t('battery')}: {battery||t('unknown')} · {t('network')}: {t(network)}</p>
+   <Location report={preview}/><NearbyStations/><p>{t('people')}: {people||t('unknown')} · {t('battery')}: {battery||t('unknown')} · {t('network')}: {t(network)}</p>
    {optional.filter(key=>details[key]!=null).map(key=><p key={key}>{t(labels[key])}: {t(details[key]?'yes':'no')}</p>)}
    {survival&&<p className="muted">{bytes} bytes / 1 KB</p>}
    <label className="check"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/>{t('consent')}</label>
    {(survival||offline)&&(!audio||survival)&&<label className="check"><input type="checkbox" checked={allowQueue} onChange={e=>setAllowQueue(e.target.checked)}/>{t('saveOffline')}</label>}
    <button className="button primary" disabled={!consent||working} onClick={()=>void submit()}>{working?t('preparing'):t('send')}</button><Share report={preview}/>
-  </section>:<form className="panel stack" onSubmit={verify}>
-   {!survival&&audio&&<label className="check"><input type="checkbox" checked={audioConsent} onChange={e=>setAudioConsent(e.target.checked)}/>{t('audioConsent')}</label>}
-   <label>{t('describe')}<textarea rows={4} value={text} onChange={e=>setText(e.target.value)} maxLength={1500} placeholder={t('fictional')}/></label>
-   <div className="actions"><button type="button" className="button location-action" disabled={locating} onClick={capture}><MapPin size={19}/>{t('gps')}</button>
-    {scenario&&<button type="button" className="button secondary" onClick={()=>setLocation({latitude:3.057,longitude:101.7,location_timestamp:new Date().toISOString(),location_source:'fictional'})}>Use fictional training coordinates</button>}</div>
+  </section>:<form id="report" className="panel stack intake-form" onSubmit={verify}>
+   <div className="form-heading"><span className="section-kicker">02 / {t('reportStep')}</span><h2>{t('describe')}</h2><p className="muted">{t('fictional')}</p></div>
+   <label><span className="sr-only">{t('describe')}</span><textarea id="report-text" rows={4} value={text} onChange={e=>setText(e.target.value)} maxLength={1500} placeholder={t('fictional')}/></label>
+   <section id="location" className="location-block"><div className="location-heading"><div><span className="section-kicker">01 / {t('locationStep')}</span><h2>{t('locationHeadline')}</h2><p className="muted">{t('locationIntro')}</p></div><MapPin aria-hidden="true"/></div><div className="location-actions"><button type="button" className="button location-action" disabled={locating} onClick={capture}><MapPin size={19}/>{locating?t('locating'):t('gps')}<span aria-hidden="true">↗</span></button>
+    {scenario&&<button type="button" className="button secondary" onClick={()=>setLocation({latitude:3.057,longitude:101.7,location_timestamp:new Date().toISOString(),location_source:'fictional'})}>{t('fictionalCoordinates')}</button>}</div>
    {gpsError&&<p role="alert">{t('gpsError')}</p>}
-   {location&&<><Location report={preview}/><button type="button" className="button secondary" onClick={()=>setLocation(undefined)}>{t('delete')} · {t('gpsCaptured')}</button></>}
-   <label>{t('manual')}<input value={manual} onChange={e=>setManual(e.target.value)} maxLength={180}/></label>
+   {location&&<div className="location-result"><Location report={preview}/><button type="button" className="button secondary" onClick={()=>setLocation(undefined)}>{t('delete')} · {t('gpsCaptured')}</button></div>}
+   <label className="manual-location">{t('manual')}<input value={manual} onChange={e=>setManual(e.target.value)} maxLength={180}/></label><NearbyStations/><p className="privacy-note"><MapPin size={15} aria-hidden="true"/>{t('locationPrivacy')}</p></section>
    <details><summary>{t('more')} · {t(category)}</summary><div className="stack">
-   <fieldset><legend>{t('category')}</legend><div className="category-grid">{categories.map((item,index)=>{const Icon=icons[index];return <button type="button" key={item} aria-pressed={category===item} onClick={()=>setCategory(item)}><Icon size={22} aria-hidden="true"/>{t(item)}</button>})}</div></fieldset>
    <div className="columns three"><label>{t('people')}<input inputMode="numeric" value={people} onChange={e=>setPeople(e.target.value)}/></label><label>{t('battery')}<input inputMode="numeric" value={battery} onChange={e=>setBattery(e.target.value)}/></label>
    <label>{t('network')}<select value={network} onChange={e=>setNetwork(e.target.value)}>{['unknown','stable','weak','offline'].map(value=><option key={value} value={value}>{t(value)}</option>)}</select></label></div>
    {!survival&&<div className="columns">{optional.map(key=><label key={key}>{t(labels[key])}<select value={details[key]==null?'':String(details[key])} onChange={e=>setDetails(value=>({...value,[key]:e.target.value===''?undefined:e.target.value==='true'}))}><option value="">{t('unknown')}</option><option value="true">{t('yes')}</option><option value="false">{t('no')}</option></select></label>)}</div>}
    </div></details>
    <button className="button primary" type="submit" disabled={audioBusy||locating}>{t('review')}</button>
   </form>}
+  <section id="safety-guides" className="safety-guides"><div className="guide-intro"><span className="section-kicker">03 / {t('guidesLabel')}</span><h2>{t('guidesHeadline')}</h2><p>{t('guidesIntro')}</p><em>{t('guidesNote')}</em></div><div className="guide-list">{['guideOne','guideTwo','guideThree','guideFour'].map((key,index)=><article key={key}><span>{String(index+1).padStart(2,'0')}</span><div><small>{t(`${key}Label`)}</small><h3>{t(`${key}Title`)}</h3></div><span aria-hidden="true">↗</span></article>)}<p className="guide-disclaimer">{t('guidesDisclaimer')}</p></div></section>
   {error&&<p className="notice" role="alert">{error}</p>}
   {(queued.length>0||queueStatus)&&<section className="panel stack"><h2>{queued.length ? t('queued'):t('status')}</h2><p role="status">{queueStatus}</p>
    {queued.map(item=><div className="split" key={item.report.idempotency_key}><span>{t(item.report.category)} · {new Date(item.queuedAt).toLocaleTimeString()}</span><button type="button" className="button secondary" disabled={queueBusy} onClick={()=>void removeQueued(item.report.idempotency_key).then(refreshQueue).catch(()=>setQueueStatus(t('queueDeleteError')))}>{t('delete')}</button></div>)}
@@ -147,7 +149,9 @@ export function CallerStatus(){
  {!token?<p role="alert">{t('privateUnavailable')}</p>:error?<p role="alert">{error}</p>:null}
  {token&&!data&&!error&&<p role="status">{t('processing')}</p>}
  {data&&<><section className="panel stack"><div className="split"><h2>{data.reference}</h2><span className="tag" role="status">{t(data.status)}</span></div><p role="status">{t(data.processing_status==='pending'?'processing':data.processing_status)}</p>
- <h3>{t('original')}</h3><p className="original">{data.report.text||data.transcript||t('voice')}</p><Location report={data.report}/>
+ <h3>{t('original')}</h3><p className="original">{data.report.text||t('voice')}</p>
+ {data.report.audio_consent&&<div className="transcript" aria-live="polite"><h3>{t('transcriptTitle')}</h3><p className="muted">{t('transcriptAiNote')}</p>{data.transcript?<p className="original" lang={data.intelligence?.source_language}>{data.transcript}</p>:<p role="status">{['pending','processing'].includes(data.processing_status)?t('transcriptPending'):t('transcriptUnavailable')}</p>}</div>}
+ <Location report={data.report}/>
  <Share report={data.report} analysis={data.intelligence}/></section>
  <Intelligence record={data}/>
  {data.intelligence?.clarifications.filter(item=>!skipped.includes(item.field)).map(item=><section className="panel stack" key={item.field}><h2>{t('clarification')}</h2><p>{item.question}</p><p className="muted">{item.why}</p><button className="button secondary" onClick={()=>setSkipped(value=>[...value,item.field])}>{t('skip')}</button></section>)}</>}
