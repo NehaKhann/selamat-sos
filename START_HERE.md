@@ -23,7 +23,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\check.ps1
 ```
 
-Open [Caller](http://127.0.0.1:5173/), [Dispatcher](http://127.0.0.1:5173/dispatch/login) or [API docs](http://127.0.0.1:8000/docs). Verify health, sign in, submit the Mandarin fixture and confirm the same reference changes status on both screens. Use the production preview started by the script for the offline rehearsal. Follow the [operator guide](docs/DEMO_OPERATOR_GUIDE.md).
+Open [Caller](http://127.0.0.1:5173/), [Dispatcher](http://127.0.0.1:5173/dispatch/authenticate) or [API docs](http://127.0.0.1:8000/docs). Verify health, sign in, submit the Mandarin fixture and confirm the same reference changes status on both screens. Use the production preview started by the script for the offline rehearsal. Follow the [operator guide](docs/DEMO_OPERATOR_GUIDE.md).
 
 For live AI, use your own [Groq Console](https://console.groq.com/keys) key, configure GROQ_API_KEY and the approved model IDs in `backend/.env`, set MOCK_AI=false, then restart. Test one fictional text and audio request before switching the stage demo. Use the [cloud configuration guide](docs/DEPLOYMENT.md) for authorized Neon/Vercel/Render work.
 

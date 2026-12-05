@@ -20,5 +20,5 @@ try{
  ConvertTo-Json -InputObject $owned | Set-Content -LiteralPath $manifest
  Wait-Http $web | Out-Null
 }catch{ & (Join-Path $PSScriptRoot 'stop.ps1'); throw }
-Write-Host "Caller: $web/ | Dispatcher: $web/dispatch/login | Health: $api/api/health | API docs: $api/docs"
+Write-Host "Caller: $web/ | Responder guide: $web/dispatch/login | Dispatcher sign-in: $web/dispatch/authenticate | Health: $api/api/health | API docs: $api/docs"
 if(!$NoBrowser){Start-Process -FilePath "$web/"}

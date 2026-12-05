@@ -9,9 +9,9 @@ SELAMAT SOS is a fictional emergency communication exercise for Malaysia. Caller
 ## Ready locally
 
 1. Start the FastAPI backend after configuring a private demo password and applying migration 0001.
-2. Start Vite. Open http://127.0.0.1:5173/demo and choose the Mandarin exercise.
+2. Start Vite. Open the caller at http://127.0.0.1:5173/ and enter fictional text for the rehearsal. The public scenario library is hidden.
 3. Explicitly select fictional coordinates, review and submit.
-4. Open http://127.0.0.1:5173/dispatch/login and sign in with the configured account. Open the report and compare the original text, location and labeled bilingual mock output.
+4. Open http://127.0.0.1:5173/dispatch/authenticate and sign in with the configured account. Open the report and compare the original text, location and labeled bilingual mock output.
 5. Acknowledge and simulate dispatch. Check the caller status, then demonstrate the Survival Mode queue in production preview.
 
 SQLite, the mock Mandarin fixture, and the local deterministic rules were exercised. The caller locale files cover English, Bahasa Melayu, Mandarin and Tamil. The browser walkthrough tested the language switch, the Mandarin case and Tamil simulator fixture. This is not a native-speaker translation assessment.

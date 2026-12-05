@@ -1,11 +1,11 @@
 # Demo operator guide
 
-Follow [START_HERE](../START_HERE.md) and confirm [health](http://127.0.0.1:8000/api/health). Sign in at [Dispatcher](http://127.0.0.1:5173/dispatch/login) with the backend's configured demo username and password. Use a dedicated fictional database.
+Follow [START_HERE](../START_HERE.md) and confirm [health](http://127.0.0.1:8000/api/health). Sign in at [Dispatcher](http://127.0.0.1:5173/dispatch/authenticate) with the backend's configured demo username and password. Use a dedicated fictional database.
 
 | Time | Clicks | Expected evidence |
 | --- | --- | --- |
 | 0:00–0:20 | On caller home, expand WeatherGuard and choose a forecast area. | Official source and retrieval time when reachable; stale/unavailable state otherwise. Warning area applicability is explicitly unverified. |
-| 0:20–0:45 | At [Demo](http://127.0.0.1:5173/demo), open Mandarin exercise, switch caller language when useful, select fictional coordinates, then Review report. | Mandarin original and explicitly fictional map point. |
+| 0:20–0:45 | At the [caller form](http://127.0.0.1:5173/), enter a fictional Mandarin report, switch caller language when useful, select fictional coordinates, then Review report. | Mandarin original and explicitly fictional map point. |
 | 0:45–1:10 | Check fictional consent, click Send to demo platform, note reference. | Receipt and mock bilingual summaries. |
 | 1:10–1:45 | In Dispatcher select matching reference, show intelligence, rule excerpts and map. Click Acknowledge report, then Simulate dispatch. | Rules identify entrapment and rising water. Caller updates on polling. |
 | 1:45–2:35 | At caller home choose Survival Mode, type “Fictional exercise. Two people waiting near the hall.” Review, consent to queued storage, toggle the browser target offline and send. | Queued locally and unsent. |

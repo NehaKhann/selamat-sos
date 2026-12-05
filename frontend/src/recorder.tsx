@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CircleStop, Mic, Trash2 } from 'lucide-react'
+import { CircleStop, FileText, Mic, Trash2 } from 'lucide-react'
 
 type SpeechLike = { lang:string; continuous:boolean; interimResults:boolean; onresult:((event:{resultIndex:number;results:ArrayLike<{0:{transcript:string}}>})=>void)|null; onerror:(()=>void)|null; start:()=>void; stop:()=>void }
 type SpeechWindow = Window & { SpeechRecognition?:new()=>SpeechLike; webkitSpeechRecognition?:new()=>SpeechLike }
 
-export function Recorder({change,audio,onBusy,transcribe,language}:{change:(value:Blob|undefined)=>void;audio?:Blob;onBusy:(busy:boolean)=>void;transcribe:boolean;language:string}){
+export function Recorder({change,audio,onBusy,onTranscript,transcribe,language}:{change:(value:Blob|undefined)=>void;audio?:Blob;onBusy:(busy:boolean)=>void;onTranscript:(value:string)=>void;transcribe:boolean;language:string}){
  const {t}=useTranslation()
  const machine=useRef<MediaRecorder|null>(null);const media=useRef<MediaStream|null>(null);const timeout=useRef<number|undefined>(undefined);const speech=useRef<SpeechLike|undefined>(undefined)
  const active=useRef(true)
@@ -57,5 +57,5 @@ export function Recorder({change,audio,onBusy,transcribe,language}:{change:(valu
  return <div className="record"><p>{t('voice')}</p><div className="actions">
  {recording?<button type="button" className="button sos-mic recording" aria-label={t('stop')+' · '+seconds+'s'} onClick={stop}><span ref={orb} aria-hidden="true" className="voice-orb"/><CircleStop size={28} aria-hidden="true"/><strong>{t('stop')}</strong><span className="recording-time">{seconds}s</span></button>:<button type="button" className="button sos-mic" aria-label={t('start')} disabled={waiting} onClick={()=>void start()}><Mic size={32} aria-hidden="true"/><strong>SOS</strong><span>{t('start')}</span></button>}
  {audio&&!recording&&<button type="button" className="button secondary" onClick={()=>change(undefined)}><Trash2 size={17}/>{t('remove')}</button>}</div>
- {url&&<audio controls src={url}/>} {transcribe&&<div className="transcript" aria-live="polite"><strong>{t('transcriptTitle')}</strong>{transcript?<p className="original">{transcript}</p>:<p className="muted">{recording?t('transcriptListening'):speechFailed?t('transcriptBrowserUnavailable'):t('transcriptWaiting')}</p>}</div>} {failed&&<p role="alert">{t('audioError')}</p>}</div>
+ {url&&<audio controls src={url}/>} {transcribe&&<div className="transcript" aria-live="polite"><strong>{t('transcriptTitle')}</strong>{transcript?<><p className="original">{transcript}</p>{!recording&&<button type="button" className="button secondary" onClick={()=>onTranscript(transcript)}><FileText size={16} aria-hidden="true"/>{t('transcriptUse')}</button>}</>:<p className="muted">{recording?t('transcriptListening'):speechFailed?t('transcriptBrowserUnavailable'):t('transcriptWaiting')}</p>}</div>} {failed&&<p role="alert">{t('audioError')}</p>}</div>
 }

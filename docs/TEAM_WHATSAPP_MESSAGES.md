@@ -2,7 +2,7 @@
 
 ## A — Entire team
 
-Hi Team SELAMAT! SELAMAT SOS is our hackathon prototype for multilingual emergency communication. It turns fictional text or consented voice into a report a human can review, with bilingual summaries where available, location context and simulated status updates. The local mock demo is the reliable stage setup. Repo: https://github.com/NehaKhann/selamat-sos. The repository owner will send invitations manually through GitHub. Accept yours on your own account, then open TEAM_README.md first. Follow START_HERE.md to run it on your laptop. Caller: http://127.0.0.1:5173/ and Responder Console: http://127.0.0.1:5173/dispatch/login after startup. Development handles code and QA, presentation prepares slides and report, and the demo operator rehearses the caller and responder tabs. Keep all demo cases fictional.
+Hi Team SELAMAT! SELAMAT SOS is our hackathon prototype for multilingual emergency communication. It turns fictional text or consented voice into a report a human can review, with bilingual summaries where available, location context and simulated status updates. The local mock demo is the reliable stage setup. Repo: https://github.com/NehaKhann/selamat-sos. The repository owner will send invitations manually through GitHub. Accept yours on your own account, then open TEAM_README.md first. Follow START_HERE.md to run it on your laptop. Caller: http://127.0.0.1:5173/ and Responder Console: http://127.0.0.1:5173/dispatch/authenticate after startup. Development handles code and QA, presentation prepares slides and report, and the demo operator rehearses the caller and responder tabs. Keep all demo cases fictional.
 
 ## B — Development teammates
 

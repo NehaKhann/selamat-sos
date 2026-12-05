@@ -35,7 +35,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start.ps1 -NoBrows
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\check.ps1
 ```
 
-5. Open http://127.0.0.1:5173/demo then **Open in caller form** on the Mandarin exercise. Add fictional coordinates, review, consent and send. In http://127.0.0.1:5173/dispatch/login sign in with your own local demo password. Find the same case reference, inspect the bilingual evidence and map, acknowledge and simulate dispatch. Return to the caller to see the status. Rehearse offline with the operator guide. API health is http://127.0.0.1:8000/api/health.
+5. At http://127.0.0.1:5173/ enter a fictional Mandarin report. Add fictional coordinates, review, consent and send. In http://127.0.0.1:5173/dispatch/authenticate sign in with your own local demo password. Find the same case reference, inspect the bilingual evidence and map, acknowledge and simulate dispatch. Return to the caller to see the status. Rehearse offline with the operator guide. API health is http://127.0.0.1:8000/api/health. The public scenario library is hidden.
 6. For changing modes, stop using `scripts\stop.ps1`, edit `MOCK_AI`, then run start and check again. Existing cases retain their original analysis labels. Submit a new fictional report to verify the active mode.
 
 ## Establish a baseline and contribute

@@ -44,7 +44,7 @@ npm.cmd ci
 npm.cmd run dev
 ```
 
-Open [Caller](http://127.0.0.1:5173/), [Scenario library](http://127.0.0.1:5173/demo), [Dispatcher login](http://127.0.0.1:5173/dispatch/login), [About](http://127.0.0.1:5173/about) or [API health](http://127.0.0.1:8000/api/health). The caller status URL appears after the app receives a server acknowledgement. To test the service worker, build the frontend and run `npm.cmd exec -- vite preview --host 127.0.0.1 --port 5173` instead of Vite development mode.
+Open [Caller](http://127.0.0.1:5173/), [Responder flood-safety guide](http://127.0.0.1:5173/dispatch/login), [Dispatcher login](http://127.0.0.1:5173/dispatch/authenticate), [About](http://127.0.0.1:5173/about) or [API health](http://127.0.0.1:8000/api/health). The scenario page is hidden; use fictional text in the caller form for rehearsals. The caller status URL appears after the app receives a server acknowledgement. To test the service worker, build the frontend and run `npm.cmd exec -- vite preview --host 127.0.0.1 --port 5173` instead of Vite development mode.
 
 ```mermaid
 flowchart LR

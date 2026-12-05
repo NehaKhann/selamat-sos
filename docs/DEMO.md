@@ -1,6 +1,6 @@
 # Demo sequence
 
-1. Start both services in local mode. Open the [Mandarin scenario library](http://127.0.0.1:5173/demo) and the [dispatcher](http://127.0.0.1:5173/dispatch/login) in a second tab.
+1. Start both services in local mode. Enter a fictional Mandarin report in the [caller form](http://127.0.0.1:5173/) and open the [dispatcher](http://127.0.0.1:5173/dispatch/authenticate) in a second tab. The public scenario library is hidden.
 2. Expand WeatherGuard and select a forecast area. Explain the data retrieval time and source. If unavailable, keep the visible outage label; do not substitute a screenshot or call the area safe. Warning applicability is not verified.
 3. Select the Mandarin flood exercise, explicitly choose fictional training coordinates, review, consent and submit. Leave the caller tab open so it retains its private access token.
 4. Open the newest case in Command Centre. Compare the original Mandarin with both labeled mock summaries. Show the two deterministic rule triggers and the uncertainty around the device coordinates.

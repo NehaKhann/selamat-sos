@@ -6,6 +6,7 @@ import { ApiError, canQueue, categories, payloadBytes, privateToken, request, se
 import { queue, readQueue, removeQueued, type Queued } from './queue'
 import { Call999, Intelligence, Location, Notice, Share, usePoll } from './shared'
 import { Recorder } from './recorder'
+import { EmergencyBadge } from './emergency-badge'
 import { WeatherGuard } from './weather'
 
 const icons=[Droplets,Flame,Car,Activity,ShieldAlert,AlertCircle]
@@ -96,9 +97,9 @@ export function Caller(){
   }catch(e){setError(e instanceof ApiError&&i18n.resolvedLanguage==='en'?e.message:t('submitError'))}
   finally{setWorking(false)}
  }
- return <div className="caller"><div className="hero"><div><span className="eyebrow"><Radio size={16}/> AI-POWERED EMERGENCY COMMUNICATION BRIDGE</span><h1>{t('help')}</h1><p className="brand-slogan">Every language. Every second. Every life matters.</p><p>{t('tagline')}</p></div><Call999/></div>
+ return <div className="caller"><div className="hero"><div><span className="eyebrow"><Radio size={16}/> AI-POWERED EMERGENCY COMMUNICATION BRIDGE</span><h1>{t('help')}</h1><p className="brand-slogan">Every language. Every second. Every life matters.</p><p>{t('tagline')}</p></div><div className="hero-emergency"><EmergencyBadge/><Call999/></div></div>
   <Notice/>
-  {!review&&!survival&&<><label className="check"><input type="checkbox" checked={audioConsent} onChange={e=>setAudioConsent(e.target.checked)}/>{t('audioConsent')}</label><Recorder change={value=>{setAudio(value);if(!value)setAudioConsent(false)}} audio={audio} onBusy={setAudioBusy} transcribe={audioConsent} language={language}/></>}
+  {!review&&!survival&&<><label className="check"><input type="checkbox" checked={audioConsent} onChange={e=>setAudioConsent(e.target.checked)}/>{t('audioConsent')}</label><Recorder change={value=>{setAudio(value);if(!value)setAudioConsent(false)}} audio={audio} onBusy={setAudioBusy} onTranscript={setText} transcribe={audioConsent} language={language}/></>}
   <div className="language-pills" role="group" aria-label={t('language')}>
    {([['ms','Bahasa Melayu'],['en','English'],['zh','中文'],['ta','தமிழ்']] as const).map(([code,label])=>
     <button type="button" key={code} lang={code} aria-pressed={i18n.resolvedLanguage===code} onClick={()=>void i18n.changeLanguage(code)}>{label}</button>)}

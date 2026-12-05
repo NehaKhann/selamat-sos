@@ -60,7 +60,7 @@ export function Login(){
 
 export function Dispatcher(){
  const token=sessionStorage.getItem(key)
- return token ? <Desk token={token}/> : <Navigate to="/dispatch/login" replace/>
+ return token ? <Desk token={token}/> : <Navigate to="/dispatch/authenticate" replace/>
 }
 function Desk({token}:{token:string}){
  const navigate=useNavigate()
@@ -73,7 +73,7 @@ function Desk({token}:{token:string}){
  },[token])
  const {data,error:networkError,refresh}=usePoll(load,3000)
  useEffect(()=>{void request<Scenario[]>('/api/demo/scenarios').then(setScenarios).catch(()=>setError('Scenario catalog is unavailable.'))},[])
- function logout(){sessionStorage.removeItem(key);navigate('/dispatch/login',{replace:true})}
+ function logout(){sessionStorage.removeItem(key);navigate('/dispatch/authenticate',{replace:true})}
  const rows=(data?.rows||[]).filter(row=>
   (!filters.status||row.status===filters.status)&&(!filters.category||row.report.category===filters.category)&&
   (!filters.urgency||(row.intelligence?.final_urgency||'unknown')===filters.urgency)&&
@@ -87,7 +87,7 @@ function Desk({token}:{token:string}){
  }
  return <div className="stack"><Notice/><header className="split desk-title"><div><span className="eyebrow"><Activity size={17}/> Simulated responder environment — not connected to real emergency services.</span><h1>SELAMAT SOS — Responder Console</h1><p className="muted">{data?.user.username||'Dispatcher'} · {networkError?'Connection interrupted':data?`Updated ${data.snapshot}`:'Connecting…'}</p></div>
  <div className="actions"><button className="button secondary" onClick={refresh}><RefreshCw size={17}/>Refresh</button><button className="button secondary" onClick={logout}><LogOut size={17}/>Log out</button></div></header>
- {networkError&&<p className="notice" role="alert">{networkError} <Link to="/dispatch/login">Sign in again</Link></p>}
+ {networkError&&<p className="notice" role="alert">{networkError} <Link to="/dispatch/authenticate">Sign in again</Link></p>}
  <section className="metrics" aria-label="Report counts">{Object.entries(data?.metrics||{}).map(([label,value])=><div className="panel" key={label}><p>{label==='high_urgency'?'Urgent human review':label.replaceAll('_',' ')}</p><strong>{value}</strong></div>)}</section>
  <section className="panel split"><div><h2>Scenario simulator</h2><p className="muted">Inject a fictional exercise report into the queue.</p></div><div className="actions">
  <select aria-label="Fictional scenario" value={scenario} onChange={e=>setScenario(e.target.value)}><option value="">Choose scenario</option>{scenarios.map(item=><option key={item.id} value={item.id}>{item.id} · {item.category}</option>)}</select>

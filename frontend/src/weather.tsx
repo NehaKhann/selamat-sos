@@ -93,7 +93,7 @@ export function WeatherGuard(){
   </div>
   <div className="weather-guard-section">
    <h3><AlertTriangle size={17} aria-hidden="true"/>{t('weatherWarnings')}</h3>
-   {warningUnavailable?<p role="status">{t('weatherUnavailable')}</p>:warnings?.items.length?warnings.items.map((item,index)=>{
+   {warningUnavailable?<><p role="status">{t('weatherUnavailable')}</p><a className="weather-guard-fallback-link" href="https://www.met.gov.my/en/" target="_blank" rel="noreferrer">{t('weatherFallbackLink')}</a></>:warnings?.items.length?warnings.items.map((item,index)=>{
     const sourceMalay=officialBm&&!!(item.heading_bm||item.text_bm||item.instruction_bm)
     const body=sourceMalay?(item.text_bm||item.text):(item.text||item.text_bm)
     const instruction=sourceMalay?(item.instruction_bm||item.instruction):(item.instruction||item.instruction_bm)

@@ -78,3 +78,18 @@ Two additional Mandarin cases completed through the caller and authenticated res
 - Removed Vitest's native TypeScript config-loader flag so the suite can load `vite.config.ts` on Node 20 as well as newer Node releases.
 - ESLint and TypeScript passed. Vitest passed 4 tests. The production build succeeded; Vite reported ignored dependency `use client` directives and large-chunk advisories.
 - Backend Pytest passed 30 tests on its temporary SQLite database (2 dependency deprecation warnings). No browser E2E run was performed for this catalog-only change.
+
+## 6 December 2026 WeatherGuard layout and dark theme
+
+- Styled the current `.weather-guard` details, forecast and warning markup to match the app's card layout, restored a visible disclosure indicator, and added anchor scroll spacing for `/#weather-guard`.
+- Added explicit dark colors for selected and unselected language pills and for the WeatherGuard card content.
+- ESLint, TypeScript, production build and `git diff --check` passed. The Vite build retained its dependency directive and large-chunk warnings. No browser E2E run was performed.
+
+## 6 December 2026 responder guide and caller voice updates
+
+- Replaced the public `/dispatch/login` screen with an educational flood-safety page containing summarized Ready.gov guidance, Malaysia-specific 999 direction and three procedural 3D illustrations. Dispatcher authentication remains at `/dispatch/authenticate` and the protected console remains at `/dispatch`.
+- Hid the public `/demo` page and navigation entry; old `/demo` links redirect to the caller. Updated the existing browser workflow and operator docs to use fictional text in the caller form.
+- Added a lightweight 3D 999 badge to the home page. The Hi3D shared asset could not be downloaded because its page reported downloads are unavailable in the current browser mode, so the in-app badge is an original illustrative model rather than that source file.
+- Live transcript captions use browser `SpeechRecognition` when available, after the caller checks consent; unsupported browsers keep recording available and show an explanation. The caller can copy the transcript into the editable report. No external transcription API was added, and live microphone behavior was not browser-tested.
+- Malaysia weather warnings remain sourced from the existing official feed. During an outage the UI now links to MET Malaysia's official warning page; no independent secondary warning API was verified, so no forecast is presented as an alert.
+- Frontend ESLint, strict TypeScript, Vitest (4 tests) and production build passed. `git diff --check` passed. Vite reported ignored third-party `use client` directives and a 1,329.60 kB uncompressed main chunk. No Playwright run was performed for this UI change.

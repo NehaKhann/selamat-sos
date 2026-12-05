@@ -47,7 +47,7 @@ SELAMAT SOS helps a caller prepare an emergency message when language, location 
 - **Judges' Q&A** → [technical guide](docs/TEAM_TECHNICAL_GUIDE.md) → [questions](docs/JUDGES_QA.md).
 - **Submission coordinator** → [submission](docs/SUBMISSION_GUIDE.md) → [release evidence](FINAL_RELEASE_REPORT.md) → [handover](TEAM_HANDOVER.md).
 
-Stage checklist: accept GitHub access, test the backup ZIP, start on the presenter laptop, verify [Caller](http://127.0.0.1:5173/) and [Dispatcher](http://127.0.0.1:5173/dispatch/login), share the correct browser tab, and rehearse the mock fallback. Never place a test call to 999.
+Stage checklist: accept GitHub access, test the backup ZIP, start on the presenter laptop, verify [Caller](http://127.0.0.1:5173/) and [Dispatcher](http://127.0.0.1:5173/dispatch/authenticate), share the correct browser tab, and rehearse the mock fallback. Never place a test call to 999.
 
 ## Release and engineering records
 
