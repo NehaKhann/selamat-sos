@@ -21,6 +21,13 @@ export type Case = {
  report:Report; transcript?:string; intelligence?:Analysis; revision:number; assigned_agency?:string; notes?:string; has_audio?:boolean
 }
 export type Scenario = {id:string;language:string;category:Category;text:string}
+export type WeatherContext = {
+ incident_id:string;status:string;location_match:{method:string;accuracy_m?:number|null;area?:string|null;explanation:string};
+ observations:unknown[];forecast:{area?:string;date?:string;morning?:string;afternoon?:string;night?:string;summary?:string;source:string}[];
+ warnings:{type:string;issued_at?:string|null;valid_from?:string|null;valid_to?:string|null;heading?:string;text?:string;instruction?:string;source:string}[];
+ summary:{text:string;indicators:string[];limitations:string[]};sources:{name:string;dataset:string;license:string;attribution:string;retrieved_at:string;stale:boolean}[];feed_status?:{forecast:string;warnings:string};real_emergency:string
+}
+export type CasePhoto = {id:string;uploaded_at:string;uploader:string;mime_type:string;evidence_notice:string}
 export const base = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000').replace(/\/$/, '')
 export class ApiError extends Error { constructor(readonly status:number, message:string){super(message)} }
 export const canQueue = (error:unknown) => !(error instanceof ApiError) || [408,425,429].includes(error.status) || error.status >= 500

@@ -1,6 +1,6 @@
 # Local and hosted configuration
 
-Create backend/.env from backend/.env.example. APP_ENV selects development or production. DATABASE_URL selects SQLite or PostgreSQL. JWT_SECRET must be at least 32 characters in production, and DEMO_DISPATCHER_PASSWORD must be at least 16. Configure exact HTTPS CORS origins, the demo username, and retention. The default audio limit is 2 MiB and the default retention window is 24 hours.
+Create backend/.env from backend/.env.example. APP_ENV selects development or production. DATABASE_URL selects SQLite or PostgreSQL. JWT_SECRET must be at least 32 characters in production, and DEMO_DISPATCHER_PASSWORD must be at least 16. Configure exact HTTPS CORS origins, the demo username, and retention. The default audio limit is 2 MiB, photo limit 5 MiB, photo retention 24 hours, and fictional case retention 24 hours. Weather source settings are `WEATHER_API_BASE_URL`, `WEATHER_TIMEOUT_SECONDS`, `WEATHER_FORECAST_CACHE_SECONDS`, and `WEATHER_WARNING_CACHE_SECONDS`; the public API needs no credentials. Run `python -m alembic upgrade head` after updating to the photo schema.
 
 ## Groq
 

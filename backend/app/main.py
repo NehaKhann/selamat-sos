@@ -5,6 +5,7 @@ import secrets
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager
 from datetime import timedelta
+from io import BytesIO
 from threading import Lock
 from time import monotonic
 from uuid import uuid4
@@ -12,22 +13,34 @@ from uuid import uuid4
 import jwt
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
-from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Request, Response
+from fastapi import (
+    BackgroundTasks,
+    Depends,
+    FastAPI,
+    File,
+    Form,
+    HTTPException,
+    Request,
+    Response,
+    UploadFile,
+)
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from PIL import Image, ImageOps, UnidentifiedImageError
 from pydantic import ValidationError
 from sqlalchemy import delete, select, update
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm.exc import StaleDataError
 from starlette.concurrency import run_in_threadpool
 
+from . import weather
 from .config import settings
 from .intelligence import process
-from .models import Case, CaseEvent, User, now
+from .models import Case, CaseEvent, CasePhoto, User, now
 from .repository import Session, demo_case, demo_cases
 from .scenarios import SCENARIOS
-from .schemas import Login, Report, Review
+from .schemas import Login, Report, Review, WeatherEvaluate
 
 config = settings()
 hasher = PasswordHasher()
@@ -70,6 +83,7 @@ async def lifespan(_app):
             else:
                 db.add(User(username=config.demo_dispatcher_username, password_hash=hasher.hash(config.demo_dispatcher_password)))
         db.execute(delete(Case).where(Case.is_demo.is_(True), Case.created_at < now() - timedelta(hours=config.data_retention_hours)))
+        db.execute(delete(CasePhoto).where(CasePhoto.uploaded_at < now() - timedelta(hours=config.photo_retention_hours)))
         db.execute(update(Case).where(
             Case.is_demo.is_(True), Case.processing_status == "processing",
             Case.updated_at < now() - timedelta(minutes=5),
@@ -83,15 +97,19 @@ app.add_middleware(CORSMiddleware, allow_origins=config.origins, allow_methods=[
 
 @app.middleware("http")
 async def request_boundary(request, call_next):
-    if request.url.path == "/api/reports" and request.method == "POST":
-        limit = config.max_audio_size_mb * 1024**2 + 24000
+    is_report = request.url.path == "/api/reports" and request.method == "POST"
+    is_photo = request.url.path.endswith("/photos") and request.method == "POST"
+    if is_report or is_photo:
+        limit = (config.max_audio_size_mb * 1024**2 + 24000) if is_report else (config.max_photo_size_mb * 1024**2 + 12000)
         length = request.headers.get("content-length")
         if length is not None and (not length.isdecimal() or len(length) > 10 or int(length) > limit):
-            return JSONResponse({"detail": "Report is too large."}, status_code=413, headers={"Cache-Control": "no-store"})
+            message = "Photo upload is too large." if is_photo else "Report is too large."
+            return JSONResponse({"detail": message}, status_code=413, headers={"Cache-Control": "no-store"})
         data = bytearray()
         async for chunk in request.stream():
             if len(data) + len(chunk) > limit:
-                return JSONResponse({"detail": "Report is too large."}, status_code=413, headers={"Cache-Control": "no-store"})
+                message = "Photo upload is too large." if is_photo else "Report is too large."
+                return JSONResponse({"detail": message}, status_code=413, headers={"Cache-Control": "no-store"})
             data.extend(chunk)
         request._body = bytes(data)
     response = await call_next(request)
@@ -198,6 +216,35 @@ def health():
     return {"status": "ok", "demo": True, "mode": "mock/fallback" if config.mock_ai else ("live configured" if config.groq_api_key else "live unavailable")}
 
 
+@app.get("/api/weather/current")
+def weather_current():
+    return weather.current()
+
+
+@app.get("/api/weather/forecast")
+def weather_forecast():
+    try:
+        return weather.forecast()
+    except weather.ProviderUnavailable:
+        return {"status": "unavailable", "message": "Weather data temporarily unavailable.", "items": [], "sources": []}
+
+
+@app.get("/api/weather/warnings")
+def weather_warnings():
+    try:
+        return weather.warnings()
+    except weather.ProviderUnavailable:
+        return {"status": "unavailable", "message": "Weather data temporarily unavailable.", "items": [], "sources": []}
+
+
+@app.post("/api/weather/evaluate")
+def weather_evaluate(data: WeatherEvaluate):
+    return {"status": "unavailable", "indicators": [], "summary": "No validated rainfall or river-level dataset is configured.",
+            "window_hours": data.window_hours,
+            "limitations": ["Historical flood analysis is not available.", "No risk score or safety conclusion is produced."],
+            "real_emergency": "For a real emergency in Malaysia, call 999."}
+
+
 @app.post("/api/auth/login")
 def login(data: Login, request: Request):
     enforce_limit(request, "login", 8)
@@ -301,6 +348,93 @@ def cases(_user=Depends(dispatcher)):
 def detail(case_id: str, _user=Depends(dispatcher)):
     with Session() as db:
         return view(require_case(db, case_id), True)
+
+
+@app.get("/api/incidents/{case_id}/weather")
+def incident_weather(case_id: str, _user=Depends(dispatcher)):
+    with Session() as db:
+        row = require_case(db, case_id)
+        return weather.for_incident(row)
+
+
+def photo_principal(request, row):
+    token = bearer(request)
+    try:
+        claims = jwt.decode(token, config.jwt_secret, algorithms=["HS256"], audience="selamat-dispatch",
+                            options={"require": ["exp", "iat", "sub"]})
+        if config.demo_dispatcher_password and claims["sub"] == config.demo_dispatcher_username:
+            return claims["sub"]
+    except (jwt.PyJWTError, ValueError):
+        pass
+    if token and hmac.compare_digest(row.caller_access_token_hash, digest(token)):
+        return "caller"
+    raise HTTPException(401, "Case access required.")
+
+
+@app.post("/api/incidents/{case_id}/photos", status_code=201)
+async def upload_photo(case_id: str, request: Request, photo: UploadFile = File(...),
+                       consent: bool = Form(...)):
+    if consent is not True:
+        raise HTTPException(422, "Explicit photo consent is required.")
+    with Session() as db:
+        row = require_case(db, case_id)
+        uploader = photo_principal(request, row)
+    original = await photo.read(config.max_photo_size_mb * 1024**2 + 1)
+    if len(original) > config.max_photo_size_mb * 1024**2:
+        raise HTTPException(413, "Photo exceeds the configured upload limit.")
+    accepted = {"JPEG": "image/jpeg", "PNG": "image/png", "WEBP": "image/webp"}
+    try:
+        with Image.open(BytesIO(original)) as image:
+            image.verify()
+            image_format = image.format
+            if image.width * image.height > 20_000_000:
+                raise HTTPException(413, "Image dimensions exceed the upload limit.")
+    except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
+        raise HTTPException(415, "Upload a valid JPEG, PNG, or WebP image.") from None
+    if image_format not in accepted or photo.content_type != accepted[image_format]:
+        raise HTTPException(415, "Image content does not match a supported file type.")
+    photo_id = str(uuid4())
+    uploaded_at = now()
+    with Session.begin() as db:
+        require_case(db, case_id)
+        record = CasePhoto(id=photo_id, case_id=case_id, uploaded_at=uploaded_at, uploader=uploader,
+                           mime_type=accepted[image_format], original=original, consent=True)
+        db.add(record)
+        db.add(CaseEvent(case_id=case_id, actor="caller" if uploader == "caller" else "dispatcher", event="photo_uploaded"))
+    return {"id": photo_id, "case_id": case_id, "uploaded_at": iso(uploaded_at),
+            "uploader": uploader, "mime_type": accepted[image_format],
+            "evidence_notice": "Supporting evidence only; image is not a verified measurement.",
+            "retention_hours": config.photo_retention_hours}
+
+
+@app.get("/api/incidents/{case_id}/photos")
+def list_photos(case_id: str, _user=Depends(dispatcher)):
+    with Session() as db:
+        require_case(db, case_id)
+        rows = db.scalars(select(CasePhoto).where(CasePhoto.case_id == case_id).order_by(CasePhoto.uploaded_at))
+        return [{"id": row.id, "uploaded_at": iso(row.uploaded_at), "uploader": row.uploader,
+                 "mime_type": row.mime_type, "evidence_notice": "Supporting evidence only; image is not a verified measurement."}
+                for row in rows]
+
+
+@app.get("/api/incidents/{case_id}/photos/{photo_id}")
+def get_photo(case_id: str, photo_id: str, _user=Depends(dispatcher)):
+    with Session() as db:
+        require_case(db, case_id)
+        row = db.scalar(select(CasePhoto).where(CasePhoto.id == photo_id, CasePhoto.case_id == case_id))
+        if not row:
+            raise HTTPException(404, "Photo unavailable.")
+        original, mime_type = row.original, row.mime_type
+    try:
+        with Image.open(BytesIO(original)) as image:
+            clean = ImageOps.exif_transpose(image)
+            if mime_type == "image/jpeg":
+                clean = clean.convert("RGB")
+            output = BytesIO()
+            clean.save(output, format={"image/jpeg": "JPEG", "image/png": "PNG", "image/webp": "WEBP"}[mime_type])
+    except (UnidentifiedImageError, OSError, KeyError):
+        raise HTTPException(410, "Photo derivative is unavailable.") from None
+    return Response(output.getvalue(), media_type=mime_type, headers={"Cache-Control": "no-store", "Content-Disposition": "inline"})
 
 
 @app.get("/api/cases/{case_id}/events")

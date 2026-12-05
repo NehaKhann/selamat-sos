@@ -92,6 +92,17 @@ Audited against the unchanged PROJECT_SPEC.md and the actual backend, frontend, 
 | 49 | Local-only authorized use; no deployment, charge or real response contact | Implemented and verified | No real records, calls or billing actions in this run. |
 | 50 | Inspect, fix, test and complete the local evidence | Implemented and verified | Source changes and fresh regression runs. |
 
+## Weather Intelligence increment — 5 December 2026
+
+| Requirement | Evidence class | Result and limit |
+| --- | --- | --- |
+| MET forecast and warnings source | Official documentation coverage | Implemented the documented data.gov.my MET-backed forecast and warning endpoints. Docs confirm daily forecasts, warning updates as needed, named area coverage, and CC BY 4.0. Live endpoint response behavior was not exercised. |
+| Current observations and recent rainfall/river context | Source coverage | Unavailable in this increment. Current documented feed endpoints do not provide these observations; the historic 42-station dashboard contains data through 31 Dec 2022 and is not treated as current. |
+| Incident matching | Provider-mock exercise | Local test confirms coordinates take precedence and remain unmatched when provider forecasts lack coordinates; manual area matching requires an exact returned area name. No geocoding or real spatial match was verified. |
+| Deterministic weather summary and stale/outage states | Provider-mock exercise | Local API test covers normalized warning/forecast data, Malaysian timezone conversion, summary indicators, and source retrieval timestamp. Live outage and stale-cache behavior were not exercised against MET/data.gov.my. |
+| Private consent-based photo handling | Local API exercise | Pytest verifies caller case-token upload with explicit consent, dispatcher-only review, metadata and EXIF-stripped display derivative. Migration 0002 succeeded on scratch SQLite. Browser upload behavior was not exercised. |
+| Browser and hosted workflow | Not exercised | npm registry connection resets prevented frontend dependency installation and browser tests. No hosted deployment or real feed request was performed. See TEST_RESULTS.md for exact command outcomes. |
+
 ## Repaired during audit
 
 - Recover pending work from authenticated caller polling or an idempotent replay. Claim the job atomically before invoking analysis and redact unexpected failures. Health now queries a migrated table.

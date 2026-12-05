@@ -1,6 +1,8 @@
 import json
 import os
 import tempfile
+from datetime import UTC, datetime
+from io import BytesIO
 from pathlib import Path
 from uuid import uuid4
 
@@ -8,12 +10,14 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
+from PIL import Image
 from pydantic import ValidationError
 
 _temp = tempfile.TemporaryDirectory()
 os.environ.update(DATABASE_URL="sqlite:///" + (Path(_temp.name) / "test.db").as_posix(),
                   DEMO_DISPATCHER_PASSWORD="fictional-test-login-only-42", APP_ENV="development", MOCK_AI="true")
 
+from app import weather  # noqa: E402
 from app.config import Settings, settings  # noqa: E402
 from app.intelligence import clarify, escalation, groq_request, parse_output, process  # noqa: E402
 from app.main import app  # noqa: E402
@@ -233,3 +237,59 @@ def test_reset_excludes_non_demo_rows(client):
     assert client.get("/api/cases", headers=staff).json() == []
     with Session() as db:
         assert db.get(Case, private_id) is not None
+
+
+def test_incident_weather_uses_official_feed_area_and_prioritizes_coordinates(client, monkeypatch):
+    warnings = [{"warning_issue": {"issued": "2026-12-05T08:00:00", "title_en": "Heavy rain"},
+                 "valid_from": "2026-12-05T08:00:00", "valid_to": "2099-12-05T08:00:00",
+                 "heading_en": "Heavy rain", "text_en": "Kuala Lumpur and nearby areas.", "instruction_en": ""}]
+    forecasts = [{"location": {"location_id": "Tn001", "location_name": "Kuala Lumpur"}, "date": "2026-12-05",
+                  "morning_forecast": "Hujan", "afternoon_forecast": "Tiada hujan", "night_forecast": "Tiada hujan",
+                  "summary_forecast": "Hujan", "summary_when": "Pagi", "min_temp": 24, "max_temp": 32}]
+    retrieved = datetime.now(UTC)
+
+    def provider(name, _path, _ttl):
+        return (forecasts if name == "forecast" else warnings), False, retrieved
+
+    monkeypatch.setattr(weather, "_fetch", provider)
+    with_coordinates = client.post("/api/reports", json=report(latitude=3.14, longitude=101.69,
+                                      accuracy_m=120, manual_location="Kuala Lumpur"), headers=caller).json()
+    without_coordinates = client.post("/api/reports", json=report(manual_location="Kuala Lumpur"), headers=caller).json()
+    staff = token(client)
+    endpoint = f"/api/incidents/{with_coordinates['id']}/weather"
+    assert client.get(endpoint).status_code == 401
+    gps_context = client.get(endpoint, headers=staff).json()
+    manual_context = client.get(f"/api/incidents/{without_coordinates['id']}/weather", headers=staff).json()
+    assert gps_context["location_match"]["method"] == "unavailable"
+    assert gps_context["location_match"]["accuracy_m"] == 120
+    assert gps_context["forecast"] == []
+    assert manual_context["location_match"]["method"] == "manual_area_name"
+    assert manual_context["forecast"][0]["area"] == "Kuala Lumpur"
+    assert manual_context["warnings"][0]["text"] == warnings[0]["text_en"]
+    assert manual_context["warnings"][0]["issued_at"].endswith("+08:00")
+    assert manual_context["sources"][0]["retrieved_at"] == retrieved.isoformat()
+    assert "forecast_precipitation_wording" in manual_context["summary"]["indicators"]
+
+
+def test_photo_upload_requires_consent_and_dispatcher_review_strips_exif(client):
+    case = client.post("/api/reports", json=report(), headers=caller).json()
+    path = f"/api/incidents/{case['id']}/photos"
+    exif = Image.Exif()
+    exif[315] = "private camera metadata"
+    file = BytesIO()
+    Image.new("RGB", (20, 20), "blue").save(file, format="JPEG", exif=exif)
+    image = file.getvalue()
+    upload = {"photo": ("untrusted-name.jpg", image, "image/jpeg")}
+    assert client.post(path, headers=caller, files=upload, data={"consent": "false"}).status_code == 422
+    saved = client.post(path, headers=caller, files=upload, data={"consent": "true"})
+    assert saved.status_code == 201, saved.text
+    assert saved.json()["uploader"] == "caller"
+    assert "URL" not in saved.json()
+    assert client.get(path).status_code == 401
+    staff = token(client)
+    metadata = client.get(path, headers=staff).json()
+    assert metadata[0]["evidence_notice"].startswith("Supporting evidence only")
+    derivative = client.get(path + "/" + saved.json()["id"], headers=staff)
+    assert derivative.status_code == 200
+    with Image.open(BytesIO(derivative.content)) as displayed:
+        assert not displayed.getexif()

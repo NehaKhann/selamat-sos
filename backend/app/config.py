@@ -20,6 +20,12 @@ class Settings(BaseSettings):
     demo_dispatcher_password: str = ""
     cors_allowed_origins: str = "http://127.0.0.1:5173,http://localhost:5173"
     max_audio_size_mb: int = Field(2, ge=1, le=2)
+    max_photo_size_mb: int = Field(5, ge=1, le=10)
+    photo_retention_hours: int = Field(24, ge=1, le=168)
+    weather_api_base_url: str = "https://api.data.gov.my"
+    weather_timeout_seconds: float = Field(5.0, ge=1, le=15)
+    weather_forecast_cache_seconds: int = Field(900, ge=30, le=3600)
+    weather_warning_cache_seconds: int = Field(120, ge=15, le=900)
     data_retention_hours: int = Field(24, ge=1, le=168)
     demo_mode: bool = True
 

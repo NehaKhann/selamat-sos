@@ -45,6 +45,17 @@ class CaseEvent(Base):
     detail: Mapped[str | None] = mapped_column(Text)
 
 
+class CasePhoto(Base):
+    __tablename__ = "case_photos"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    case_id: Mapped[str] = mapped_column(ForeignKey("cases.id", ondelete="CASCADE"), index=True)
+    uploaded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
+    uploader: Mapped[str] = mapped_column(String(80))
+    mime_type: Mapped[str] = mapped_column(String(20))
+    original: Mapped[bytes] = mapped_column(LargeBinary)
+    consent: Mapped[bool] = mapped_column(Boolean, nullable=False)
+
+
 class User(Base):
     __tablename__ = "users"
     id: Mapped[int] = mapped_column(primary_key=True)

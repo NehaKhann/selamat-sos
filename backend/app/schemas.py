@@ -88,6 +88,18 @@ class Login(Strict):
     password: str = Field(min_length=1, max_length=256)
 
 
+class WeatherEvaluate(Strict):
+    latitude: float | None = Field(None, ge=-90, le=90)
+    longitude: float | None = Field(None, ge=-180, le=180)
+    window_hours: int = Field(24, ge=1, le=168)
+
+    @model_validator(mode="after")
+    def paired_coordinates(self):
+        if (self.latitude is None) != (self.longitude is None):
+            raise ValueError("Provide both coordinates or neither.")
+        return self
+
+
 class Review(Strict):
     status: Literal["acknowledged", "reviewing", "dispatched", "resolved"] | None = None
     agency: Agency | None = None

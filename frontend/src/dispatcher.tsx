@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { Activity, LogOut, RefreshCw, ShieldCheck } from 'lucide-react'
-import { ApiError, base, categories, request, type Case, type Scenario } from './api'
+import { ApiError, base, categories, request, type Case, type CasePhoto, type Scenario, type WeatherContext } from './api'
 import { attentionLabel, Intelligence, languageLabel, Location, Notice, usePoll } from './shared'
 const CaseMap=lazy(()=>import('./map'))
 const statuses={received:'Received by demo platform',acknowledged:'Demo dispatcher acknowledged',reviewing:'Demo dispatcher reviewing',dispatched:'Simulated dispatch',resolved:'Demo case resolved'}
@@ -69,9 +69,16 @@ function Desk({token}:{token:string}){
 function CaseDetail({record,token,refresh}:{record:Case;token:string;refresh:()=>void}){
  const [notes,setNotes]=useState(record.notes||'');const [agency,setAgency]=useState(record.assigned_agency||'Unknown')
  const [error,setError]=useState('');const [busy,setBusy]=useState(false);const [audio,setAudio]=useState('')
+ const [weather,setWeather]=useState<WeatherContext>();const [weatherError,setWeatherError]=useState('');const [photos,setPhotos]=useState<CasePhoto[]>([])
+ const [photoConsent,setPhotoConsent]=useState(false);const [photoBusy,setPhotoBusy]=useState(false);const [photoError,setPhotoError]=useState('');const [photoUrl,setPhotoUrl]=useState('')
  const getEvents=useCallback((signal:AbortSignal)=>request<Event[]>(`/api/cases/${record.id}/events`,{token,signal}),[record.id,token])
  const timeline=usePoll(getEvents,3000)
  useEffect(()=>()=>{if(audio)URL.revokeObjectURL(audio)},[audio])
+ useEffect(()=>{const controller=new AbortController();void request<WeatherContext>(`/api/incidents/${record.id}/weather`,{token,signal:controller.signal}).then(setWeather).catch(()=>setWeatherError('Weather data temporarily unavailable.'))
+  void request<CasePhoto[]>(`/api/incidents/${record.id}/photos`,{token,signal:controller.signal}).then(setPhotos).catch(()=>{})
+  return()=>controller.abort()
+ },[record.id,token])
+ useEffect(()=>()=>{if(photoUrl)URL.revokeObjectURL(photoUrl)},[photoUrl])
  async function change(status?:string){
   setBusy(true);setError('')
   try{await request('/api/cases/'+record.id,{token,method:'PATCH',data:{status,notes,agency,revision:record.revision}});refresh();timeline.refresh()}
@@ -82,6 +89,16 @@ function CaseDetail({record,token,refresh}:{record:Case;token:string;refresh:()=
    if(!response.ok)throw new Error();setAudio(URL.createObjectURL(await response.blob()))
   }catch{setError('Private audio could not be loaded.')}
  }
+ async function uploadPhoto(file?:File){
+  if(!file||!photoConsent)return
+  setPhotoBusy(true);setPhotoError('');const form=new FormData();form.set('photo',file);form.set('consent','true')
+  try{await request(`/api/incidents/${record.id}/photos`,{token,method:'POST',data:form});setPhotos(await request<CasePhoto[]>(`/api/incidents/${record.id}/photos`,{token}));setPhotoConsent(false)}
+  catch(e){setPhotoError(e instanceof Error?e.message:'Photo upload failed.')}finally{setPhotoBusy(false)}
+ }
+ async function viewPhoto(id:string){
+  try{const response=await fetch(`${base}/api/incidents/${record.id}/photos/${id}`,{headers:{Authorization:'Bearer '+token},cache:'no-store'});if(!response.ok)throw new Error();setPhotoUrl(URL.createObjectURL(await response.blob()))}
+  catch{setPhotoError('Private photo could not be loaded.')}
+ }
  const data=record.intelligence
  return <div className="stack min"><header className="panel split"><h2>{record.reference}</h2><span className="tag">{statuses[record.status as keyof typeof statuses]}</span></header>
  <Intelligence record={record}/><section className="panel stack">
@@ -90,6 +107,20 @@ function CaseDetail({record,token,refresh}:{record:Case;token:string;refresh:()=
  {record.has_audio&&(audio?<audio controls src={audio}/>:<button className="button secondary" onClick={()=>void recording()}>Load private audio</button>)}
  <h3>Reported location</h3><Location report={record.report}/>
  <Suspense fallback={<p>Loading map…</p>}><CaseMap record={record}/></Suspense>
+ <section className="weather-context stack" aria-label="Weather intelligence"><h3>Weather intelligence · advisory context</h3>
+ {weatherError?<p role="status">{weatherError}</p>:weather?<>
+ <p><strong>Location match:</strong> {weather.location_match.method.replaceAll('_',' ')} · {weather.location_match.area||'No matched area'}{weather.location_match.accuracy_m!=null?` · reported ±${Math.round(weather.location_match.accuracy_m)} m`:''}</p><p>{weather.location_match.explanation}</p>
+ <p><strong>Summary:</strong> {weather.summary.text}</p><ul>{weather.summary.indicators.map(item=><li key={item}>{item.replaceAll('_',' ')}</li>)}{weather.summary.limitations.map(item=><li key={item}>Limitation: {item}</li>)}</ul>
+ <h4>Official warnings</h4>{weather.warnings.length?weather.warnings.map((item,index)=><article key={index}><strong>{item.heading||item.type}</strong><p>{item.text}</p><p>Issued: {item.issued_at?new Date(item.issued_at).toLocaleString('en-MY',{timeZone:'Asia/Kuala_Lumpur'}):'Not provided'} · Valid from: {item.valid_from?new Date(item.valid_from).toLocaleString('en-MY',{timeZone:'Asia/Kuala_Lumpur'}):'Not provided'} · Valid until: {item.valid_to?new Date(item.valid_to).toLocaleString('en-MY',{timeZone:'Asia/Kuala_Lumpur'}):'Not provided'}</p><small>{item.source}</small></article>):<p>{weather.feed_status?.warnings==='unavailable'?'Weather data temporarily unavailable.':weather.feed_status?.warnings==='stale'?'No active warning found in the cached feed; verify current warnings with MET Malaysia.':'No active warning found in the available feed.'}</p>}
+ <h4>Forecast</h4>{weather.forecast.length?weather.forecast.map((item,index)=><article key={index}><strong>{item.area} · {item.date}</strong><p>{item.summary||[item.morning,item.afternoon,item.night].filter(Boolean).join(' · ')}</p><small>{item.source}</small></article>):<p>No forecast area matched. Coordinates are not reverse geocoded.</p>}
+ {weather.sources.map(source=><p key={source.dataset}><small>{source.attribution} {source.dataset} · {source.license} · Retrieved {new Date(source.retrieved_at).toLocaleString('en-MY',{timeZone:'Asia/Kuala_Lumpur'})}{source.stale?' · STALE CACHED DATA':''}</small></p>)}
+ <p>{weather.real_emergency}</p></>:<p>Loading official weather context…</p>}
+ <hr/><h4>Weather and flood photographs</h4><p>Photos are supporting evidence, not verified measurements. Uploading requires consent. The original is stored privately for the configured retention period (24 hours by default); its display copy has EXIF metadata removed.</p>
+ <label className="check"><input type="checkbox" checked={photoConsent} onChange={event=>setPhotoConsent(event.target.checked)}/>I consent to attach this photo to this fictional case.</label>
+ <label>Choose JPEG, PNG, or WebP (up to 5 MB)<input type="file" accept="image/jpeg,image/png,image/webp" disabled={!photoConsent||photoBusy} onChange={event=>void uploadPhoto(event.target.files?.[0])}/></label>
+ {photoError&&<p role="alert">{photoError}</p>}{photos.map(item=><button className="button secondary" key={item.id} onClick={()=>void viewPhoto(item.id)}>View private photo · {new Date(item.uploaded_at).toLocaleString('en-MY',{timeZone:'Asia/Kuala_Lumpur'})} · {item.uploader}</button>)}
+ {photoUrl&&<img className="case-photo" src={photoUrl} alt="Unverified supporting weather photograph"/>}
+ </section>
  <p>People: {record.report.people_count??data?.people_count??'Unknown'} · Battery: {record.report.battery_pct??data?.battery_pct??'Unknown'} · Network: {record.report.network||'Unknown'}</p>
  {data?.missing_information?.length?<p>Missing information: {data.missing_information.join(', ')}</p>:null}
  </section>

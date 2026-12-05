@@ -22,6 +22,7 @@ summary{color:var(--accent);padding:.5rem 0}ol{padding-left:1.35rem;list-style:d
 .critical-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.6rem;margin:.85rem 0}
 .critical-fields div{min-width:0;padding:.7rem;border:1px solid var(--line);border-radius:.5rem;background:#0b1929}
 .critical-fields dt{color:var(--muted);font-size:.84rem}.critical-fields dd{overflow-wrap:anywhere;font-weight:640}
+.weather-context{border:1px solid #466176;border-radius:.6rem;padding:.85rem;background:#0b1929}.weather-context article{border-left:2px solid var(--accent);padding:.25rem .7rem}.weather-context small{color:var(--muted)}.case-photo{max-width:100%;max-height:28rem;object-fit:contain;border-radius:.5rem}
 @media(max-width:520px){
  .caller .hero{padding:1rem;gap:.65rem}
  .caller .hero p{font-size:.93rem}
