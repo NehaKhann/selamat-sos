@@ -19,7 +19,11 @@ export function Location({report}:{report:Report}){
  const {t}=useTranslation()
  if(report.latitude==null||report.longitude==null)return <p>{report.manual_location||t('unknown')}</p>
  const coordinates=`${report.latitude.toFixed(5)}, ${report.longitude.toFixed(5)}`
+ const latitudeSpan=Math.max(0.006,((report.accuracy_m||100)/111320)*2.5)
+ const longitudeSpan=latitudeSpan/Math.max(0.2,Math.cos(report.latitude*Math.PI/180))
+ const mapParams=new URLSearchParams({bbox:`${report.longitude-longitudeSpan},${report.latitude-latitudeSpan},${report.longitude+longitudeSpan},${report.latitude+latitudeSpan}`,layer:'mapnik',marker:`${report.latitude},${report.longitude}`})
  return <div><p>{t(report.location_source==='fictional'?'gpsFictional':'gpsCaptured')} · {coordinates}</p><p className="muted">{t('accuracy')} {accuracyLabel(report.accuracy_m)} {report.location_timestamp&&` · ${t('captured')} ${new Date(report.location_timestamp).toLocaleString()}`}</p>
+ <div className="location-map-preview"><iframe title={`OpenStreetMap showing reported location ${coordinates}`} src={`https://www.openstreetmap.org/export/embed.html?${mapParams.toString()}`} loading="lazy" referrerPolicy="no-referrer"/></div>
  <div className="actions"><a className="button secondary" target="_blank" rel="noreferrer" href={`https://www.google.com/maps?q=${encodeURIComponent(coordinates)}`}>{t('map')}</a>
  <a className="button secondary" target="_blank" rel="noreferrer" href={`https://www.openstreetmap.org/?mlat=${report.latitude}&mlon=${report.longitude}#map=16/${report.latitude}/${report.longitude}`}>OpenStreetMap</a><button type="button" className="button secondary" onClick={()=>void navigator.clipboard?.writeText(coordinates).catch(()=>{})}>{t('coords')}</button></div></div>
 }

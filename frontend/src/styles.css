@@ -77,6 +77,7 @@ a{color:#174fce}
 .location-actions{display:flex;gap:.65rem;flex-wrap:wrap}
 .location-actions .button{min-height:3.2rem}
 .location-result{display:grid;gap:.5rem;padding:1rem;border:1px solid #cdd9eb;border-radius:.45rem;background:#fff}
+.location-map-preview{overflow:hidden;width:100%;height:clamp(220px,42vw,360px);border:1px solid #c7d2e2;border-radius:.45rem;background:#edf3ff}.location-map-preview iframe{display:block;width:100%;height:100%;border:0}
 .manual-location{max-width:42rem}
 .privacy-note{display:flex;align-items:flex-start;gap:.5rem;margin:0;color:#536783;font-size:.78rem}
 .privacy-note svg{flex:none;margin-top:.15rem}
