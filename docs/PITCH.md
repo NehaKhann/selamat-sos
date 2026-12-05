@@ -6,7 +6,15 @@ A caller trapped in a vehicle during a flood may have a working phone and still 
 
 ## Three minutes
 
-Use the first minute for the anonymized flood scenario and language barrier. Use the second for the caller form and side-by-side original and bilingual output. Use the third to show the simulated status change and the honest offline queue. End by stating that real emergencies in Malaysia should be reported by calling 999.
+Use the first minute for the anonymized flood scenario and language barrier. Briefly expand WeatherGuard to show an official area forecast and its retrieval/source labels when reachable. Use the second for the caller form and side-by-side original and bilingual output. Use the third to show the simulated status change and the honest offline queue. End by stating that real emergencies in Malaysia should be reported by calling 999.
+
+## Five-slide content
+
+1. **When Every Second Matters** — Fictional caller scenario: language barrier, rising water, weak signal and low battery.
+2. **Introducing SELAMAT SOS** — Multilingual communication bridge; prototype scope and direct 999 guidance.
+3. **From Weather Awareness to Emergency Intelligence** — Official forecast provenance, original message, bilingual draft, structured evidence and uncertainty.
+4. **Live Product Demonstration** — Fictional Mandarin report, manual/fictional location, human review, simulated case status and optional Survival Mode. Use mock mode if live services are unavailable.
+5. **Every Language. Every Second. Every Life Matters.** — Intended impact, current limitations and future validation. No unsupported outcome, partnership or response-time claims.
 
 ## Judging and questions
 
@@ -22,13 +30,13 @@ Use the first minute for the anonymized flood scenario and language barrier. Use
 
 **Are the translations or urgency certified?** No. The model and rules assist human review and may make mistakes.
 
-**What happens when offline?** A consented report stays on the device until the app can reach the demo platform. It is shown as unsent until receipt.
+**What happens when offline?** A consented report stays on the device until the app can reach the demo platform. It is shown as unsent until receipt. Weather may be unavailable and does not block the SOS form.
 
 **What comes next?** Validate the system with language experts and response coordinators, test actual field conditions and establish integration agreements before operational use.
 
 ## Audited delivery evidence
 
-The local workflow passed 20 API tests, 4 frontend tests and 3 browser tests. This evidence covers simulated workflows and the mock/fallback demonstration. It does not validate external translation quality or emergency outcomes.
+Prior results are preserved in `TEST_RESULTS.md`. The current WeatherGuard changes could not be checked because package registries could not resolve in this environment; see `TEST_RESULTS_V3.md`. Do not describe them as passed until the listed checks are rerun.
 
 ## Final product positioning
 

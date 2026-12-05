@@ -6,11 +6,11 @@
 
 Language barriers, uncertain location and limited connectivity can make a short emergency report hard to understand. The prototype brings caller text or consented audio, optional GPS and constraints into a human review workflow for residents, visitors and other people facing language barriers.
 
-The implementation includes four caller interface languages, fictional intake, SQLite, a protected dispatcher dashboard, bilingual mock fixture, local urgency rules, optional clarification, Survival Mode and offline retry. The live adapter targets Groq chat and Whisper models. It requires a separately verified account and key. The demo contact and dispatch actions are simulated.
+The implementation includes four caller interface languages, fictional intake, SQLite, a protected dispatcher dashboard, bilingual mock fixture, local urgency rules, optional clarification, Survival Mode, offline retry and an official-feed WeatherGuard UI. Weather warnings are not geographically matched. The live AI adapter targets Groq chat and Whisper models. It requires a separately verified account and key. The demo contact and dispatch actions are simulated.
 
-Stack: React, Vite, TypeScript, Tailwind, FastAPI, SQLAlchemy, Alembic, SQLite and Leaflet. The release passed 20 backend tests, 4 frontend tests and three full mock Mandarin rehearsals. Live Groq was exercised on fictional inputs with documented provider failures. Neon and public deployment remain unverified.
+Stack: React, Vite, TypeScript, Tailwind, FastAPI, SQLAlchemy, Alembic, SQLite and Leaflet. Earlier test runs are recorded in `TEST_RESULTS.md`; v3 WeatherGuard changes were not tested in the latest environment because npm/PyPI DNS resolution failed. Live weather endpoint behavior and hosted services remain unverified.
 
-Private repository: https://github.com/NehaKhann/selamat-sos. No hosted demo URL. [Release results](../FINAL_RELEASE_REPORT.md)
+Private repository: https://github.com/NehaKhann/selamat-sos. No hosted demo URL. [Current v3 release status](../RELEASE_REPORT_V3.md)
 
 ## Final product positioning
 

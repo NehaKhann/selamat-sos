@@ -1,0 +1,2 @@
+# Visualization access
+The explorer opens with its static illustration and HTML stage guide. Keyboard users can change the depth with a range input or numbered preset buttons and restore the camera with Reset camera. Context loss displays a localized status message. Scene graphics have no automatic camera movement. The microphone indicator respects the system reduced-motion preference at recording start. Physical handset and assistive technology testing remain pending.

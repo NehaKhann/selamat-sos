@@ -272,6 +272,44 @@ def test_incident_weather_uses_official_feed_area_and_prioritizes_coordinates(cl
     assert "forecast_precipitation_wording" in manual_context["summary"]["indicators"]
 
 
+def test_incident_weather_keeps_forecast_when_warning_feed_is_unavailable(client, monkeypatch):
+    forecasts = [{"location": {"location_id": "Tn001", "location_name": "Kuala Lumpur"}, "date": "2026-12-05",
+                  "summary_forecast": "Hujan", "min_temp": 24, "max_temp": 32}]
+
+    def provider(name, _path, _ttl):
+        if name == "warnings":
+            raise weather.ProviderUnavailable
+        return forecasts, False, datetime.now(UTC)
+
+    monkeypatch.setattr(weather, "_fetch", provider)
+    case = client.post("/api/reports", json=report(manual_location="Kuala Lumpur"), headers=caller).json()
+    result = client.get(f"/api/incidents/{case['id']}/weather", headers=token(client)).json()
+    assert result["status"] == "partial"
+    assert result["forecast"][0]["area"] == "Kuala Lumpur"
+    assert result["warnings"] == []
+    assert result["feed_status"] == {"forecast": "available", "warnings": "unavailable"}
+    assert "warning feed is unavailable" in " ".join(result["summary"]["limitations"])
+
+
+def test_weather_feed_retries_once_for_short_rate_limit(monkeypatch):
+    import httpx
+
+    calls = []
+    monkeypatch.setattr(weather, "_cache", {})
+    monkeypatch.setattr(weather, "sleep", lambda _delay: None)
+
+    def get(_url, **_kwargs):
+        calls.append(True)
+        if len(calls) == 1:
+            return httpx.Response(429, headers={"Retry-After": "0.1"}, request=httpx.Request("GET", "https://example.invalid"))
+        return httpx.Response(200, json=[], request=httpx.Request("GET", "https://example.invalid"))
+
+    monkeypatch.setattr(weather.httpx, "get", get)
+    result = weather.forecast()
+    assert result["status"] == "available"
+    assert len(calls) == 2
+
+
 def test_photo_upload_requires_consent_and_dispatcher_review_strips_exif(client):
     case = client.post("/api/reports", json=report(), headers=caller).json()
     path = f"/api/incidents/{case['id']}/photos"

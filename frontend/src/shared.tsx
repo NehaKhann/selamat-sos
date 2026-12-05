@@ -1,16 +1,24 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Phone, ShieldAlert } from 'lucide-react'
+import { Moon, Phone, ShieldAlert, Sun } from 'lucide-react'
 import { accuracyLabel, type Case, type Report } from './api'
 
 export function Call999(){const {t}=useTranslation();return <a className="button emergency" href="tel:999"><Phone size={19} aria-hidden="true"/>{t('call')}</a>}
 export function Notice(){const {t}=useTranslation();return <aside className="notice"><ShieldAlert aria-hidden="true"/><p>{t('disclaimer')}</p></aside>}
 export function Layout({children}:{children:ReactNode}){
  const {t,i18n}=useTranslation()
+ const route=useLocation()
+ const [dark,setDark]=useState(()=>{
+  try{const saved=localStorage.getItem('sos-theme');if(saved==='dark'||saved==='light')return saved==='dark'}catch{/* Use system preference when storage is unavailable. */}
+  return window.matchMedia?.('(prefers-color-scheme: dark)').matches||false
+ })
+ useEffect(()=>{document.documentElement.dataset.theme=dark?'dark':'light';try{localStorage.setItem('sos-theme',dark?'dark':'light')}catch{/* Theme still works for this visit. */}},[dark])
+ useEffect(()=>{if(route.hash==='#weather-guard'){const weather=document.getElementById('weather-guard');if(weather instanceof HTMLDetailsElement)weather.open=true;weather?.scrollIntoView({behavior:'smooth',block:'start'})}},[route])
  return <><a className="skip" href="#main">Skip to content</a><header className="top"><div className="wrap nav">
   <Link className="brand" to="/" aria-label="SELAMAT SOS home"><img src="/selamat-wordmark.png" width="200" height="57" alt="SELAMAT SOS - Bantuan Segera"/></Link>
-  <nav aria-label="Product"><Link to="/demo">Demo</Link><Link to="/about">About</Link><Link to="/flood-model">Flood model</Link><Link to="/dispatch">Responder</Link></nav>
+  <nav aria-label="Product"><Link to="/">Get help</Link><Link to="/#weather-guard">Weather forecast</Link><Link to="/flood-model">Flood guide</Link><Link to="/demo">Demo</Link><Link to="/dispatch">Responder</Link></nav>
+  <button type="button" className="button secondary theme-toggle" aria-label={dark?t('light'):t('dark')} aria-pressed={dark} onClick={()=>setDark(value=>!value)}>{dark?<Sun size={18} aria-hidden="true"/>:<Moon size={18} aria-hidden="true"/>}<span>{dark?t('light'):t('dark')}</span></button>
   <select className="language" aria-label={t('language')} value={i18n.resolvedLanguage||'en'} onChange={e=>void i18n.changeLanguage(e.target.value)}>
    <option value="en">English</option><option value="ms">Bahasa Melayu</option><option value="zh">简体中文</option><option value="ta">தமிழ்</option>
   </select></div></header><main id="main" className="wrap">{children}</main><footer className="wrap footer"><span>SELAMAT SOS · Malaysia AI Hackathon 2026 prototype</span><Call999/></footer></>
@@ -19,7 +27,11 @@ export function Location({report}:{report:Report}){
  const {t}=useTranslation()
  if(report.latitude==null||report.longitude==null)return <p>{report.manual_location||t('unknown')}</p>
  const coordinates=`${report.latitude.toFixed(5)}, ${report.longitude.toFixed(5)}`
+ const latitudeSpan=Math.max(0.006,((report.accuracy_m||100)/111320)*2.5)
+ const longitudeSpan=latitudeSpan/Math.max(0.2,Math.cos(report.latitude*Math.PI/180))
+ const mapParams=new URLSearchParams({bbox:`${report.longitude-longitudeSpan},${report.latitude-latitudeSpan},${report.longitude+longitudeSpan},${report.latitude+latitudeSpan}`,layer:'mapnik',marker:`${report.latitude},${report.longitude}`})
  return <div><p>{t(report.location_source==='fictional'?'gpsFictional':'gpsCaptured')} · {coordinates}</p><p className="muted">{t('accuracy')} {accuracyLabel(report.accuracy_m)} {report.location_timestamp&&` · ${t('captured')} ${new Date(report.location_timestamp).toLocaleString()}`}</p>
+ <div className="location-map-preview"><iframe title={`OpenStreetMap showing reported location ${coordinates}`} src={`https://www.openstreetmap.org/export/embed.html?${mapParams.toString()}`} loading="lazy" referrerPolicy="no-referrer"/></div>
  <div className="actions"><a className="button secondary" target="_blank" rel="noreferrer" href={`https://www.google.com/maps?q=${encodeURIComponent(coordinates)}`}>{t('map')}</a>
  <a className="button secondary" target="_blank" rel="noreferrer" href={`https://www.openstreetmap.org/?mlat=${report.latitude}&mlon=${report.longitude}#map=16/${report.latitude}/${report.longitude}`}>OpenStreetMap</a><button type="button" className="button secondary" onClick={()=>void navigator.clipboard?.writeText(coordinates).catch(()=>{})}>{t('coords')}</button></div></div>
 }

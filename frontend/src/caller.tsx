@@ -6,6 +6,7 @@ import { ApiError, canQueue, categories, payloadBytes, privateToken, request, se
 import { queue, readQueue, removeQueued, type Queued } from './queue'
 import { Call999, Intelligence, Location, Notice, Share, usePoll } from './shared'
 import { Recorder } from './recorder'
+import { WeatherGuard } from './weather'
 
 const icons=[Droplets,Flame,Car,Activity,ShieldAlert,AlertCircle]
 const optional=['injured','children','elderly','mobility_limitations'] as const
@@ -21,7 +22,7 @@ export function Caller(){
  const [location,setLocation]=useState<Coords>();const [locating,setLocating]=useState(false);const [gpsError,setGpsError]=useState(false)
  const [manual,setManual]=useState('');const [battery,setBattery]=useState('');const [people,setPeople]=useState('')
  const [network,setNetwork]=useState('unknown');const [details,setDetails]=useState<Partial<Record<typeof optional[number],boolean>>>({})
- const [survival,setSurvival]=useState(false);const [offline,setOffline]=useState(!navigator.onLine);const [allowQueue,setAllowQueue]=useState(false);const [consent,setConsent]=useState(false)
+ const [survival,setSurvival]=useState(()=>sessionStorage.getItem("survival")==="1");const [offline,setOffline]=useState(!navigator.onLine);const [allowQueue,setAllowQueue]=useState(false);const [consent,setConsent]=useState(false)
  const [review,setReview]=useState(false);const [working,setWorking]=useState(false);const [error,setError]=useState('');const [queued,setQueued]=useState<Queued[]>([]);const [queueStatus,setQueueStatus]=useState('')
  const [submitted,setSubmitted]=useState<{id:string; reference:string}>()
  const retrying=useRef(false);const identity=useRef<{id:string;token:string}|null>(null)
@@ -103,7 +104,7 @@ export function Caller(){
     <button type="button" key={code} lang={code} aria-pressed={i18n.resolvedLanguage===code} onClick={()=>void i18n.changeLanguage(code)}>{label}</button>)}
   </div>
   {constrained&&!survival&&<p className="low" role="status"><SignalLow size={18}/>{t('compact')} · {t('survival')}</p>}
-  <section className="panel mode"><div><h2>{t('survival')}</h2><p className="muted">{t('compact')}</p></div><label className="switch"><input type="checkbox" role="switch" aria-label={t('survival')} checked={survival} disabled={review||audioBusy} onChange={e=>setSurvival(e.target.checked)}/><span aria-hidden="true"/></label></section>
+  <section className="panel mode"><div><h2>{t('survival')}</h2><p className="muted">{t('compact')}</p></div><label className="switch"><input type="checkbox" role="switch" aria-label={t('survival')} checked={survival} disabled={review||audioBusy} onChange={e=>{setSurvival(e.target.checked);sessionStorage.setItem("survival",e.target.checked?"1":"0")}}/><span aria-hidden="true"/></label></section>
   {review?<section className="panel stack"><div className="split"><h2>{t('review')}</h2><button className="button secondary" onClick={()=>setReview(false)} disabled={working}>{t('edit')}</button></div>
    <p className="tag">{t(category)}</p><p className="original">{text||t('voice')}</p>
    <Location report={preview}/><p>{t('people')}: {people||t('unknown')} · {t('battery')}: {battery||t('unknown')} · {t('network')}: {t(network)}</p>
@@ -133,6 +134,7 @@ export function Caller(){
    {queued.length>0&&<button className="button secondary" disabled={queueBusy||offline} onClick={()=>void retry()}>{t('retry')}</button>}
    {submitted&&<Link to={'/case/'+submitted.id}>{submitted.reference}</Link>}
   </section>}
+  {!survival&&<WeatherGuard/>}
  </div>
 }
 

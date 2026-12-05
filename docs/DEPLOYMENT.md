@@ -15,3 +15,5 @@ Use a Groq project/account within the approved usage limits. Create a server API
 5. Verify microphone and geolocation in HTTPS, authentication, CORS and unauthorized access. Check the first request after a backend cold start. Hosted capacity, model access and Postgres behavior need live verification.
 
 PostgreSQL stores permitted demo audio in row data so it is independent of Render's filesystem. Production setup and public deployment require owner authorization.
+
+The caller's WeatherGuard reads the configured public weather API through FastAPI, chooses forecast areas manually, and shows source and retrieval metadata. Weather failures do not block report submission. Check current feed availability, CORS and localized warning wording in the deployed environment before presenting it. No live service availability, warning applicability, public deployment or paid service is asserted by the local v3 audit; see `../RELEASE_REPORT_V3.md`.

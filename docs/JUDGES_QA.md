@@ -14,11 +14,11 @@ Potential users include residents, visitors, international students and people w
 
 ### 4. What is the differentiator?
 
-One flow keeps the caller's original report, reported location, bilingual draft, advisory reasoning and honest queue status together.
+One flow keeps the caller's original report, reported location, bilingual draft, advisory reasoning and honest queue status together. WeatherGuard adds official area forecasts and warnings with provenance; applicability to the caller's location is not inferred.
 
 ### 5. What did you implement?
 
-Caller, dispatcher, report persistence, simulation, optional GPS and recording, advice, and offline retry.
+Caller, dispatcher, report persistence, simulation, optional GPS and recording, advice, offline retry, and MET-backed WeatherGuard source integration. Current v3 build/browser verification is pending.
 
 ### 6. Is the demo AI real?
 
@@ -122,7 +122,7 @@ The original is persisted and the failure is shown. The operator may switch expl
 
 ### 31. What tests passed?
 
-Release results record 20 backend, 4 frontend and 4 Chrome tests plus 2 Mandarin repeats.
+Prior results are documented in `TEST_RESULTS.md`; the current v3 changes have not yet been tested. npm and PyPI installs were blocked by DNS in the latest check. See `TEST_RESULTS_V3.md` and do not claim a current pass.
 
 ### 32. What about speed?
 
