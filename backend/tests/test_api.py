@@ -263,6 +263,7 @@ def test_incident_weather_uses_official_feed_area_and_prioritizes_coordinates(cl
     assert gps_context["location_match"]["method"] == "unavailable"
     assert gps_context["location_match"]["accuracy_m"] == 120
     assert gps_context["forecast"] == []
+    assert gps_context["area_forecasts"][0]["area"] == "Kuala Lumpur"
     assert manual_context["location_match"]["method"] == "manual_area_name"
     assert manual_context["forecast"][0]["area"] == "Kuala Lumpur"
     assert manual_context["warnings"][0]["text"] == warnings[0]["text_en"]

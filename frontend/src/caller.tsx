@@ -120,7 +120,7 @@ export function Caller(){
    {gpsError&&<p role="alert">{t('gpsError')}</p>}
    {location&&<><Location report={preview}/><button type="button" className="button secondary" onClick={()=>setLocation(undefined)}>{t('delete')} · {t('gpsCaptured')}</button></>}
    <label>{t('manual')}<input value={manual} onChange={e=>setManual(e.target.value)} maxLength={180}/></label>
-   <details><summary>{t('more')} · {t(category)}</summary><div className="stack">
+   <details className="more-details"><summary className="more-summary"><span className="more-summary-label">{t('more')}</span><span className="more-summary-category">{t(category)}</span><span className="more-chevron" aria-hidden="true"/></summary><div className="stack more-content">
    <fieldset><legend>{t('category')}</legend><div className="category-grid">{categories.map((item,index)=>{const Icon=icons[index];return <button type="button" key={item} aria-pressed={category===item} onClick={()=>setCategory(item)}><Icon size={22} aria-hidden="true"/>{t(item)}</button>})}</div></fieldset>
    <div className="columns three"><label>{t('people')}<input inputMode="numeric" value={people} onChange={e=>setPeople(e.target.value)}/></label><label>{t('battery')}<input inputMode="numeric" value={battery} onChange={e=>setBattery(e.target.value)}/></label>
    <label>{t('network')}<select value={network} onChange={e=>setNetwork(e.target.value)}>{['unknown','stable','weak','offline'].map(value=><option key={value} value={value}>{t(value)}</option>)}</select></label></div>

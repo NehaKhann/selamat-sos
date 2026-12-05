@@ -119,6 +119,7 @@ def for_incident(case):
         warnings_data = warnings()
     except ProviderUnavailable:
         return {"incident_id": case.id, "location_match": match, "observations": [], "forecast": [], "warnings": [],
+                "area_forecasts": [],
                 "summary": {"text": "Weather data temporarily unavailable.", "indicators": [],
             "limitations": ["No weather facts were available from the official feed.", "Manual report location remains available in the case record for human review."]},
                 "sources": [], "status": "unavailable", "real_emergency": "For a real emergency in Malaysia, call 999."}
@@ -158,6 +159,7 @@ def for_incident(case):
     if forecasts["status"] == "stale" or warnings_data["status"] == "stale":
         limitations.append("One or more provider responses are cached and marked stale.")
     return {"incident_id": case.id, "location_match": match, "observations": [], "forecast": selected_forecast,
+            "area_forecasts": candidates,
             "warnings": relevant_warnings, "summary": {"text": " ".join(summary_bits), "indicators": indicators,
             "limitations": limitations}, "sources": forecasts["sources"] + warnings_data["sources"],
             "feed_status": {"forecast": forecasts["status"], "warnings": warnings_data["status"]},

@@ -23,10 +23,11 @@ export type Case = {
 export type Scenario = {id:string;language:string;category:Category;text:string}
 export type WeatherContext = {
  incident_id:string;status:string;location_match:{method:string;accuracy_m?:number|null;area?:string|null;explanation:string};
- observations:unknown[];forecast:{area?:string;date?:string;morning?:string;afternoon?:string;night?:string;summary?:string;source:string}[];
+ observations:unknown[];forecast:WeatherForecast[];area_forecasts?:WeatherForecast[];
  warnings:{type:string;issued_at?:string|null;valid_from?:string|null;valid_to?:string|null;heading?:string;text?:string;instruction?:string;source:string}[];
  summary:{text:string;indicators:string[];limitations:string[]};sources:{name:string;dataset:string;license:string;attribution:string;retrieved_at:string;stale:boolean}[];feed_status?:{forecast:string;warnings:string};real_emergency:string
 }
+export type WeatherForecast = {area?:string;area_id?:string;date?:string;morning?:string;afternoon?:string;night?:string;summary?:string;summary_when?:string;min_temp_c?:number|null;max_temp_c?:number|null;source:string}
 export type CasePhoto = {id:string;uploaded_at:string;uploader:string;mime_type:string;evidence_notice:string}
 export const base = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000').replace(/\/$/, '')
 export class ApiError extends Error { constructor(readonly status:number, message:string){super(message)} }

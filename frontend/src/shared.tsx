@@ -9,8 +9,8 @@ export function Notice(){const {t}=useTranslation();return <aside className="not
 export function Layout({children}:{children:ReactNode}){
  const {t,i18n}=useTranslation()
  return <><a className="skip" href="#main">Skip to content</a><header className="top"><div className="wrap nav">
-  <Link className="brand" to="/"><img src="/mark.svg" width="40" height="40" alt=""/><strong>SELAMAT <span>SOS</span></strong></Link>
-  <nav aria-label="Product"><Link to="/demo">Demo</Link><Link to="/about">About</Link><Link to="/dispatch">Responder</Link></nav>
+  <Link className="brand" to="/" aria-label="SELAMAT SOS home"><img src="/selamat-wordmark.png" width="200" height="57" alt="SELAMAT SOS - Bantuan Segera"/></Link>
+  <nav aria-label="Product"><Link to="/demo">Demo</Link><Link to="/about">About</Link><Link to="/flood-model">Flood model</Link><Link to="/dispatch">Responder</Link></nav>
   <select className="language" aria-label={t('language')} value={i18n.resolvedLanguage||'en'} onChange={e=>void i18n.changeLanguage(e.target.value)}>
    <option value="en">English</option><option value="ms">Bahasa Melayu</option><option value="zh">简体中文</option><option value="ta">தமிழ்</option>
   </select></div></header><main id="main" className="wrap">{children}</main><footer className="wrap footer"><span>SELAMAT SOS · Malaysia AI Hackathon 2026 prototype</span><Call999/></footer></>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Mic, Square, Trash2 } from 'lucide-react'
+import { CircleStop, Mic, Trash2 } from 'lucide-react'
 
 export function Recorder({change,audio,onBusy}:{change:(value:Blob|undefined)=>void;audio?:Blob;onBusy:(busy:boolean)=>void}){
  const {t}=useTranslation()
@@ -30,7 +30,7 @@ export function Recorder({change,audio,onBusy}:{change:(value:Blob|undefined)=>v
   finally{if(active.current)setWaiting(false)}
  }
  return <div className="record"><p>{t('voice')}</p><div className="actions">
- {recording?<button type="button" className="button sos-mic" onClick={stop}><Square size={20} aria-hidden="true"/>{t('stop')} · {seconds}s</button>:<button type="button" className="button sos-mic" aria-label={t('start')} disabled={waiting} onClick={()=>void start()}><Mic size={32} aria-hidden="true"/><strong>SOS</strong><span>{t('start')}</span></button>}
+ {recording?<button type="button" className="button sos-mic recording" aria-label={t('stop')} onClick={stop}><CircleStop size={28} aria-hidden="true"/><strong>{t('stop')}</strong><span className="recording-time">{seconds}s</span></button>:<button type="button" className="button sos-mic" aria-label={t('start')} disabled={waiting} onClick={()=>void start()}><Mic size={32} aria-hidden="true"/><strong>SOS</strong><span>{t('start')}</span></button>}
  {audio&&!recording&&<button type="button" className="button secondary" onClick={()=>change(undefined)}><Trash2 size={17}/>{t('remove')}</button>}</div>
  {url&&<audio controls src={url}/>} {failed&&<p role="alert">{t('audioError')}</p>}</div>
 }

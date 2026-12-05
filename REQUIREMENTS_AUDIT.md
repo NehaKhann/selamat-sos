@@ -103,6 +103,13 @@ Audited against the unchanged PROJECT_SPEC.md and the actual backend, frontend, 
 | Private consent-based photo handling | Local API exercise | Pytest verifies caller case-token upload with explicit consent, dispatcher-only review, metadata and EXIF-stripped display derivative. Migration 0002 succeeded on scratch SQLite. Browser upload behavior was not exercised. |
 | Browser and hosted workflow | Not exercised | npm registry connection resets prevented frontend dependency installation and browser tests. No hosted deployment or real feed request was performed. See TEST_RESULTS.md for exact command outcomes. |
 
+## JPS Selangor project context — 5 December 2026
+
+| Requirement | Evidence class | Result and limit |
+| --- | --- | --- |
+| Flood mitigation project status context on About | Live official-source query | Public JPS Selangor Operations Dashboard item and its public `PROJEK_JPS_2024` feature layer were queried directly. Counts returned: 32 `Dalam pelaksanaan`, 30 `Pra pelaksanaan`. The dashboard header says `Dikemaskini pada 10/11/2026`; the About page labels the count as a 5 Dec retrieval snapshot and warns it may be out of date. No automated refresh or browser display test was performed. This is project context, not a warning or safety assessment. |
+| Flood scene, illustrative height control, logo, and favicon | Local frontend build, lint, and HTTP smoke check | `/flood-model` uses the user-provided Hi3D PNG and exported Selamat SOS logo assets. Its slider only changes a labeled visual indicator across JPS stage names; it is not a 3D model interaction, sensor reading, or live alert. JPS thresholds are station-specific and linked to Public InfoBanjir. Build and lint pass; the development server returned HTTP 200 for the route and each image asset. Visual browser rendering and live station data were not exercised. |
+
 ## Repaired during audit
 
 - Recover pending work from authenticated caller polling or an idempotent replay. Claim the job atomically before invoking analysis and redact unexpected failures. Health now queries a migrated table.

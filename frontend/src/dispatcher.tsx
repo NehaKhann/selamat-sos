@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
-import { Activity, LogOut, RefreshCw, ShieldCheck } from 'lucide-react'
-import { ApiError, base, categories, request, type Case, type CasePhoto, type Scenario, type WeatherContext } from './api'
+import { Activity, AlertTriangle, CloudRain, CloudSun, LogOut, MapPin, RefreshCw, ShieldCheck, Thermometer } from 'lucide-react'
+import { ApiError, base, categories, request, type Case, type CasePhoto, type Scenario, type WeatherContext, type WeatherForecast } from './api'
 import { attentionLabel, Intelligence, languageLabel, Location, Notice, usePoll } from './shared'
 const CaseMap=lazy(()=>import('./map'))
 const statuses={received:'Received by demo platform',acknowledged:'Demo dispatcher acknowledged',reviewing:'Demo dispatcher reviewing',dispatched:'Simulated dispatch',resolved:'Demo case resolved'}
@@ -9,6 +9,39 @@ const allowed:Record<string,string[]>={received:['acknowledged','reviewing'],ack
 const actionLabels:Record<string,string>={acknowledged:'Acknowledge report',reviewing:'Mark as reviewing',dispatched:'Simulate dispatch',resolved:'Resolve demo case'}
 type Event={timestamp:string;actor:string;event:string}
 const key='selamat-dispatch'
+
+function WeatherCard({item,matched=false}:{item:WeatherForecast;matched?:boolean}){
+ const details=[item.morning&&`Morning · ${item.morning}`,item.afternoon&&`Afternoon · ${item.afternoon}`,item.night&&`Night · ${item.night}`].filter(Boolean)
+ const temp=item.min_temp_c!=null||item.max_temp_c!=null?`${item.min_temp_c??'—'}°–${item.max_temp_c??'—'}°C`:null
+ return <article className="forecast-card" key={`${item.area_id||item.area}-${item.date}`}>
+  <div className="forecast-card-heading"><span className="forecast-icon"><CloudRain size={20} aria-hidden="true"/></span><div><strong>{item.area||'Forecast area'}</strong><span className="muted">{item.date||'Forecast period not provided'}{item.summary_when?` · ${item.summary_when}`:''}</span></div></div>
+  {(item.summary||details.length>0)&&<p>{item.summary||details.join(' · ')}</p>}
+  {item.summary&&details.length>0&&<p className="forecast-periods">{details.join(' · ')}</p>}
+  <div className="forecast-meta">{temp&&<span><Thermometer size={15} aria-hidden="true"/>{temp}</span>}<span>{matched?'Matched area':'Area feed · not location matched'}</span></div>
+ </article>
+}
+
+function WeatherPanel({weather,error}:{weather?:WeatherContext;error:string}){
+ if(error)return <section className="weather-panel panel stack" aria-label="Weather intelligence"><p className="weather-state" role="status"><CloudSun aria-hidden="true"/>Weather data temporarily unavailable. Incident review is unaffected.</p></section>
+ if(!weather)return <section className="weather-panel panel stack" aria-label="Weather intelligence"><p className="weather-state" role="status"><CloudSun aria-hidden="true"/>Loading official weather context…</p></section>
+ const matched=weather.forecast
+ const available=weather.area_forecasts||[]
+ const shown=matched.length?matched:available.slice(0,4)
+ return <section className="weather-panel panel stack" aria-label="Weather intelligence">
+  <header className="weather-heading"><div className="weather-title"><span className="weather-mark"><CloudSun size={23} aria-hidden="true"/></span><div><span className="eyebrow">ADVISORY CONTEXT</span><h2>Weather intelligence</h2></div></div><span className="weather-badge">Human review only</span></header>
+  <div className="weather-match"><MapPin size={17} aria-hidden="true"/><div><strong>{weather.location_match.area||'Location not matched'}</strong><span>{weather.location_match.explanation}{weather.location_match.accuracy_m!=null?` · Reported accuracy ±${Math.round(weather.location_match.accuracy_m)} m`:''}</span></div></div>
+  <div className="weather-summary"><strong>Summary</strong><p>{weather.summary.text}</p>{weather.summary.indicators.length>0&&<div className="weather-indicators">{weather.summary.indicators.map(item=><span className="tag" key={item}>{item.replaceAll('_',' ')}</span>)}</div>}{weather.summary.limitations.length>0&&<ul className="weather-limitations">{weather.summary.limitations.map(item=><li key={item}>{item}</li>)}</ul>}</div>
+  <section className="weather-section" aria-label="Forecast"><div className="weather-section-title"><h3><CloudRain size={19} aria-hidden="true"/>Forecast</h3>{matched.length===0&&available.length>0&&<span className="weather-unmatched">Not matched to this incident</span>}</div>
+   {shown.length>0?<div className="forecast-grid">{shown.map((item,index)=><WeatherCard item={item} matched={matched.length>0} key={`${item.area_id||item.area}-${item.date}-${index}`}/>)}</div>:<p className="weather-empty">{weather.feed_status?.forecast==='unavailable'?'Weather data temporarily unavailable.':'No forecast area matched; the feed has no coordinates for a reliable location match.'}</p>}
+   {!matched.length&&available.length>shown.length&&<details className="forecast-more"><summary>Browse all {available.length} available forecast areas</summary><div className="forecast-grid">{available.slice(shown.length).map((item,index)=><WeatherCard item={item} key={`${item.area_id||item.area}-${item.date}-${index+shown.length}`}/>)}</div></details>}
+  </section>
+  <section className="weather-section" aria-label="Official warnings"><div className="weather-section-title"><h3><AlertTriangle size={19} aria-hidden="true"/>Official warnings</h3></div>
+   {weather.warnings.length?weather.warnings.map((item,index)=><article className="warning-card" key={index}><strong>{item.heading||item.type}</strong><p>{item.text}</p><small>Issued {item.issued_at?new Date(item.issued_at).toLocaleString('en-MY',{timeZone:'Asia/Kuala_Lumpur'}):'not provided'} · Valid from {item.valid_from?new Date(item.valid_from).toLocaleString('en-MY',{timeZone:'Asia/Kuala_Lumpur'}):'not provided'} · Valid to {item.valid_to?new Date(item.valid_to).toLocaleString('en-MY',{timeZone:'Asia/Kuala_Lumpur'}):'not provided'} · {item.source}</small></article>):<p className="weather-empty">{weather.feed_status?.warnings==='unavailable'?'Weather data temporarily unavailable.':weather.feed_status?.warnings==='stale'?'No active warning found in the cached feed; verify current alerts with MET Malaysia.':'No active warning found in the available feed.'}</p>}
+  </section>
+  <div className="weather-attribution">{weather.sources.map(source=><p key={source.dataset}>{source.attribution} {source.dataset} · {source.license} · Retrieved {new Date(source.retrieved_at).toLocaleString('en-MY',{timeZone:'Asia/Kuala_Lumpur'})}{source.stale?' · STALE CACHED DATA':''}</p>)}</div>
+  <p className="weather-emergency">{weather.real_emergency}</p>
+ </section>
+}
 
 export function Login(){
  const [username,setUsername]=useState('');const [password,setPassword]=useState('');const [pending,setPending]=useState(false);const [error,setError]=useState('')
@@ -101,27 +134,18 @@ function CaseDetail({record,token,refresh}:{record:Case;token:string;refresh:()=
  }
  const data=record.intelligence
  return <div className="stack min"><header className="panel split"><h2>{record.reference}</h2><span className="tag">{statuses[record.status as keyof typeof statuses]}</span></header>
- <Intelligence record={record}/><section className="panel stack">
+ <Intelligence record={record}/><WeatherPanel weather={weather} error={weatherError}/><section className="panel stack">
  <h3>Original message</h3><p className="original">{record.report.text||'Voice-only report'}</p>
  {record.transcript&&<><h3>Original-language transcript</h3><p className="original">{record.transcript}</p></>}
  {record.has_audio&&(audio?<audio controls src={audio}/>:<button className="button secondary" onClick={()=>void recording()}>Load private audio</button>)}
  <h3>Reported location</h3><Location report={record.report}/>
  <Suspense fallback={<p>Loading map…</p>}><CaseMap record={record}/></Suspense>
- <section className="weather-context stack" aria-label="Weather intelligence"><h3>Weather intelligence · advisory context</h3>
- {weatherError?<p role="status">{weatherError}</p>:weather?<>
- <p><strong>Location match:</strong> {weather.location_match.method.replaceAll('_',' ')} · {weather.location_match.area||'No matched area'}{weather.location_match.accuracy_m!=null?` · reported ±${Math.round(weather.location_match.accuracy_m)} m`:''}</p><p>{weather.location_match.explanation}</p>
- <p><strong>Summary:</strong> {weather.summary.text}</p><ul>{weather.summary.indicators.map(item=><li key={item}>{item.replaceAll('_',' ')}</li>)}{weather.summary.limitations.map(item=><li key={item}>Limitation: {item}</li>)}</ul>
- <h4>Official warnings</h4>{weather.warnings.length?weather.warnings.map((item,index)=><article key={index}><strong>{item.heading||item.type}</strong><p>{item.text}</p><p>Issued: {item.issued_at?new Date(item.issued_at).toLocaleString('en-MY',{timeZone:'Asia/Kuala_Lumpur'}):'Not provided'} · Valid from: {item.valid_from?new Date(item.valid_from).toLocaleString('en-MY',{timeZone:'Asia/Kuala_Lumpur'}):'Not provided'} · Valid until: {item.valid_to?new Date(item.valid_to).toLocaleString('en-MY',{timeZone:'Asia/Kuala_Lumpur'}):'Not provided'}</p><small>{item.source}</small></article>):<p>{weather.feed_status?.warnings==='unavailable'?'Weather data temporarily unavailable.':weather.feed_status?.warnings==='stale'?'No active warning found in the cached feed; verify current warnings with MET Malaysia.':'No active warning found in the available feed.'}</p>}
- <h4>Forecast</h4>{weather.forecast.length?weather.forecast.map((item,index)=><article key={index}><strong>{item.area} · {item.date}</strong><p>{item.summary||[item.morning,item.afternoon,item.night].filter(Boolean).join(' · ')}</p><small>{item.source}</small></article>):<p>No forecast area matched. Coordinates are not reverse geocoded.</p>}
- {weather.sources.map(source=><p key={source.dataset}><small>{source.attribution} {source.dataset} · {source.license} · Retrieved {new Date(source.retrieved_at).toLocaleString('en-MY',{timeZone:'Asia/Kuala_Lumpur'})}{source.stale?' · STALE CACHED DATA':''}</small></p>)}
- <p>{weather.real_emergency}</p></>:<p>Loading official weather context…</p>}
  <hr/><h4>Weather and flood photographs</h4><p>Photos are supporting evidence, not verified measurements. Uploading requires consent. The original is stored privately for the configured retention period (24 hours by default); its display copy has EXIF metadata removed.</p>
  <label className="check"><input type="checkbox" checked={photoConsent} onChange={event=>setPhotoConsent(event.target.checked)}/>I consent to attach this photo to this fictional case.</label>
  <label>Choose JPEG, PNG, or WebP (up to 5 MB)<input type="file" accept="image/jpeg,image/png,image/webp" disabled={!photoConsent||photoBusy} onChange={event=>void uploadPhoto(event.target.files?.[0])}/></label>
  {photoError&&<p role="alert">{photoError}</p>}{photos.map(item=><button className="button secondary" key={item.id} onClick={()=>void viewPhoto(item.id)}>View private photo · {new Date(item.uploaded_at).toLocaleString('en-MY',{timeZone:'Asia/Kuala_Lumpur'})} · {item.uploader}</button>)}
  {photoUrl&&<img className="case-photo" src={photoUrl} alt="Unverified supporting weather photograph"/>}
- </section>
- <p>People: {record.report.people_count??data?.people_count??'Unknown'} · Battery: {record.report.battery_pct??data?.battery_pct??'Unknown'} · Network: {record.report.network||'Unknown'}</p>
+  <p>People: {record.report.people_count??data?.people_count??'Unknown'} · Battery: {record.report.battery_pct??data?.battery_pct??'Unknown'} · Network: {record.report.network||'Unknown'}</p>
  {data?.missing_information?.length?<p>Missing information: {data.missing_information.join(', ')}</p>:null}
  </section>
  <section className="panel stack"><h2>Human review</h2><p className="muted">Simulation only. Suggested agency: {data?.recommended_agency||'Unknown'}</p>
