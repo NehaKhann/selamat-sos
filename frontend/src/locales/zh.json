@@ -182,5 +182,7 @@
   "quality": "图像质量",
   "illustration": "示意洪水模拟，并非预报或实时洪水评估。",
   "wxScene": "天气示意图",
-  "sceneFailed": "三维视图不可用。"
+  "sceneFailed": "三维视图不可用。",
+  "dark": "深色",
+  "light": "浅色"
 }

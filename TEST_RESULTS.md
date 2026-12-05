@@ -70,3 +70,11 @@ Two additional Mandarin cases completed through the caller and authenticated res
 - Live was exercised on an isolated process using the environment override. The normal loopback pair was restored in labelled mock mode with SQLite healthy. There is no hosted deployment. Use the stage mock or screenshots if the provider is unavailable.
 - The weather source schema and endpoint behavior remain unverified against live API responses. Browser verification was not run: npm installation hit registry `ECONNRESET` errors and exited with “Exit handler never called,” leaving frontend build tools incomplete.
 - Postman CLI status reported a signed-out session. `postman init --json` was blocked because the CLI could not read the managed Private Cloud manifest. The contract is documented in `docs/API.md`; no Postman collection or workspace run was produced.
+
+## 6 December 2026 translation contract repair
+
+- Added Malay, Chinese and Tamil translations for the dark/light theme controls, restoring key parity with English across all four catalogs (186 keys each).
+- Made saved-language reads and writes tolerate unavailable browser storage; unsupported stored locale values now fall back to English.
+- Removed Vitest's native TypeScript config-loader flag so the suite can load `vite.config.ts` on Node 20 as well as newer Node releases.
+- ESLint and TypeScript passed. Vitest passed 4 tests. The production build succeeded; Vite reported ignored dependency `use client` directives and large-chunk advisories.
+- Backend Pytest passed 30 tests on its temporary SQLite database (2 dependency deprecation warnings). No browser E2E run was performed for this catalog-only change.
