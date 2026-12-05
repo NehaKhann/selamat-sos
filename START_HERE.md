@@ -30,3 +30,7 @@ For live AI, use your own [Groq Console](https://console.groq.com/keys) key, con
 ## Stop or troubleshoot
 
 Run `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\stop.ps1`. It stops only tracked processes. If startup fails, check ignored `.team-local` logs, verify ports 8000 and 5173 are free, and rerun setup if migration or build files are missing. For recording/GPS permission denial, use text and fictional coordinates. [Team navigation](TEAM_README.md) · [Access](TEAM_ACCESS.md)
+
+## Switch between live and mock
+
+In the ignored backend/.env set MOCK_AI=false for live Groq with your own approved key. Restart using scripts/stop.ps1 and scripts/start.ps1 -NoBrowser, then run scripts/check.ps1. Submit a new fictional report and confirm the Live Groq label. Existing reports retain the label from their original processing. If the provider is unavailable, the original remains reviewable and the available transcript is retained. To restore the reliable Mandarin stage exercise, set MOCK_AI=true, restart and submit the fixture as a fresh report.

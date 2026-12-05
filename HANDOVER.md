@@ -49,3 +49,7 @@ Use [START_HERE.md](START_HERE.md) to run the local demo. The [release report](F
 ## Final independent checklist
 
 The separate remote checkout passed clean installation and the full local Chrome suite after pinning SQLAlchemy. Follow [Start here](START_HERE.md) with your own demo password and see the [final report](FINAL_RELEASE_REPORT.md). Accept the private repository invitation on your own GitHub account or extract the backup onto your own machine.
+
+## Zero-context team handover
+
+Start with [team navigation](TEAM_README.md) and [current test results](TEST_RESULTS.md). The two standalone prompts and WhatsApp drafts are linked from the hub.

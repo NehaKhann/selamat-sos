@@ -32,7 +32,7 @@ export const languageLabel=(code?:string)=>code ? languageNames[code]||code : 'U
 export function Intelligence({record}:{record:Case}){
  const {t}=useTranslation()
  const data=record.intelligence
- const modeLabels:Record<string,string>={mock:'Mock · fictional exercise',fallback:'Local rules · no translation',live:'Live Groq · unverified',live_failed:'Live Groq unavailable',analysis_failed:'Analysis failed'}
+ const modeLabels:Record<string,string>={mock:'Mock · fictional exercise',fallback:'Deterministic fallback · no translation',live:'Live Groq · human review required',live_failed:'Live Groq unavailable · local attention rules only',analysis_failed:'Analysis failed'}
  const report=record.report
  const unknown=t('unknown')
  function sourced(reported: number|string|boolean|null|undefined, extracted: number|string|boolean|null|undefined, unit=''){

@@ -15,7 +15,7 @@ os.environ.update(DATABASE_URL="sqlite:///" + (Path(_temp.name) / "test.db").as_
                   DEMO_DISPATCHER_PASSWORD="fictional-test-login-only-42", APP_ENV="development", MOCK_AI="true")
 
 from app.config import Settings, settings  # noqa: E402
-from app.intelligence import clarify, escalation, parse_output, process  # noqa: E402
+from app.intelligence import clarify, escalation, groq_request, parse_output, process  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models import Case  # noqa: E402
 from app.repository import Session, engine  # noqa: E402
@@ -44,6 +44,38 @@ def report(**updates):
 
 
 caller = {"Authorization": "Bearer " + "x" * 64}
+
+
+def test_voice_number_recovery_preserves_verbatim_evidence():
+    raw = json.dumps({
+        "summary_en": "Three are trapped.", "summary_ms": "Tiga terperangkap.",
+        "translated_en": "Three are trapped.", "translated_ms": "Tiga terperangkap.",
+        "trapped_count": 3, "battery_pct": 2,
+        "evidence": [{"field": "trapped_count", "value": "3", "source_excerpt": "3 people are trapped"}],
+    })
+    transcript = "Five people are affected. Three people are trapped in a car. The phone battery is at 2%."
+    result = parse_output(raw, transcript, transcribed=True)
+    assert (result.people_count, result.trapped_count, result.battery_pct) == (5, 3, 2)
+    assert all(claim.source_excerpt in transcript for claim in result.evidence)
+    ambiguous = parse_output(raw, "Three people are trapped. Two people are trapped. Battery is not at 2%.", transcribed=True)
+    assert (ambiguous.people_count, ambiguous.trapped_count, ambiguous.battery_pct) == (None, None, None)
+
+
+@pytest.mark.parametrize(("delay", "attempts"), [("0", 2), ("30", 1), ("", 1)])
+def test_groq_rate_limit_only_retries_short_advertised_delay(delay, attempts):
+    import httpx
+    from groq import RateLimitError
+
+    calls = []
+
+    def request():
+        calls.append(True)
+        response = httpx.Response(429, headers={"retry-after": delay}, request=httpx.Request("POST", "https://example.invalid"))
+        raise RateLimitError("rate limited", response=response, body=None)
+
+    with pytest.raises(RateLimitError):
+        groq_request(request)
+    assert len(calls) == attempts
 
 
 def token(client):
