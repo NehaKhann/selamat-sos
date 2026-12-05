@@ -155,3 +155,7 @@ User clarified the supplied Weblium reference applies to the whole application. 
 ## 5 December 2026 addendum: house flood-depth scenario
 
 Added the user's Blender house image to `/flood-model`, cropped to remove most application chrome, with an interactive illustrative water overlay, adjustable scenario depth, and adjustable 0.30 m default demo trigger. This screenshot has no verified scale or surveyed elevation, so the numeric depth and trigger are explicitly not estimates of this property, a JPS threshold, sensor readings, or a safety limit. Added direct links to the JPS Selangor mitigation-project dashboard and JPS Public InfoBanjir station readings; project progress remains distinct from live river-level warnings. Source review confirmed JPS reports station-specific threshold values, not a universal house-level trigger. `npm run typecheck` and `npm run lint` passed. `npm run build` reached Vite but failed when its esbuild subprocess was denied (`spawn EPERM`); no browser rendering or live dashboard/API behavior was exercised.
+
+## 5 December 2026 addendum: About page style recovery
+
+Restored a page-specific About hero and responsive JPS project status cards, preserving the existing counts and freshness caveat. Resolved the committed mobile CSS conflict markers by combining both intended logo/navigation rules. `npm run typecheck`, `npm run lint`, conflict-marker search, and `git diff --check` passed; no browser visual test was run.

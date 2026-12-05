@@ -12,7 +12,6 @@ export function FloodModel() {
   const [stageIndex, setStageIndex] = useState(0)
   const stage = stages[stageIndex]
   useEffect(() => { void import('@google/model-viewer') }, [])
-
   return <div className="flood-model-page">
     <div className="flood-model-topline"><Link to="/about">About SELAMAT SOS</Link><span className="flood-demo-tag">Illustration only · not live data</span></div>
     <header className="flood-model-heading">
