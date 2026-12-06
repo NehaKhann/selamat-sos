@@ -159,3 +159,13 @@ Added the user's Blender house image to `/flood-model`, cropped to remove most a
 ## 5 December 2026 addendum: About page style recovery
 
 Restored a page-specific About hero and responsive JPS project status cards, preserving the existing counts and freshness caveat. Resolved the committed mobile CSS conflict markers by combining both intended logo/navigation rules. `npm run typecheck`, `npm run lint`, conflict-marker search, and `git diff --check` passed; no browser visual test was run.
+
+## Hosted WeatherGuard diagnosis — 6 December 2026
+
+The production bundle referenced the loopback FastAPI URL. The official forecast and warning endpoints returned live JSON at the trailing-slash URLs. The forecast endpoint advertised cross-origin access. The local production build uses these official feeds for public WeatherGuard when there is no configured backend. The FastAPI adapter now uses the canonical paths too.
+
+Local Chrome exercised live forecasts, a result from the official warnings feed, and a map link after geolocation was granted with emulated coordinates. Build and ESLint passed. Pytest passed 30 tests. The production deployment still needs this fix. Device permission on the affected handset and hosted reporting remain unverified.
+
+Production follow-up. The approved frontend hotfix was deployed from the 3.1 release plus the WeatherGuard and GPS changes. Chrome at a mobile viewport displayed an Alor Gajah forecast and two official warning entries. Emulated GPS produced a map link, and simulated permission denial displayed recovery guidance while permitting manual entry. No report was submitted. Deployment dpl_8NAWSbDydcJXaSnvyLwzzJM9Ktq5.
+
+Backend follow-up. Ruff and all 30 Pytest tests passed. A fresh SQLite database migrated successfully and the loopback FastAPI health endpoint returned OK in mock mode. Live provider requests through that backend returned 3,080 forecast rows and two active warnings. Hosted persistence and end-to-end production reporting remain unverified.
