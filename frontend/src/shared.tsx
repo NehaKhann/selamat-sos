@@ -16,7 +16,7 @@ export function Layout({children}:{children:ReactNode}){
  useEffect(()=>{document.documentElement.dataset.theme=dark?'dark':'light';try{localStorage.setItem('sos-theme',dark?'dark':'light')}catch{/* Theme still works for this visit. */}},[dark])
  useEffect(()=>{if(route.hash==='#weather-guard'){const weather=document.getElementById('weather-guard');if(weather instanceof HTMLDetailsElement)weather.open=true;weather?.scrollIntoView({behavior:'smooth',block:'start'})}},[route])
  return <><a className="skip" href="#main">Skip to content</a><header className="top"><div className="wrap nav">
-  <Link className="brand" to="/" aria-label="SELAMAT SOS home"><img src="/selamat-wordmark.png" width="200" height="57" alt="SELAMAT SOS - Bantuan Segera"/></Link>
+  <Link className="brand" to="/" aria-label="SELAMAT SOS home"><img src="/selamat-wordmark.png" alt="SELAMAT SOS logo with flood scene and four language labels"/></Link>
   <nav aria-label="Product"><Link to="/">Get help</Link><Link to="/demo">Demo</Link><Link to="/#weather-guard">Weather forecast</Link><Link to="/flood-model">Flood model</Link><Link to="/dispatch/login">Responder</Link></nav>
   <button type="button" className="button secondary theme-toggle" aria-label={dark?t('light'):t('dark')} aria-pressed={dark} onClick={()=>setDark(value=>!value)}>{dark?<Sun size={18} aria-hidden="true"/>:<Moon size={18} aria-hidden="true"/>}<span>{dark?t('light'):t('dark')}</span></button>
   <select className="language" aria-label={t('language')} value={i18n.resolvedLanguage||'en'} onChange={e=>void i18n.changeLanguage(e.target.value)}>
