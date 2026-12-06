@@ -80,7 +80,7 @@ def current():
 
 
 def forecast():
-    rows, stale, fetched = _fetch("forecast", "/weather/forecast", config.weather_forecast_cache_seconds)
+    rows, stale, fetched = _fetch("forecast", "/weather/forecast/", config.weather_forecast_cache_seconds)
     items = []
     for row in rows:
         location = row.get("location") or {}
@@ -99,7 +99,7 @@ def forecast():
 
 
 def warnings():
-    rows, stale, fetched = _fetch("warnings", "/weather/warning", config.weather_warning_cache_seconds)
+    rows, stale, fetched = _fetch("warnings", "/weather/warning/", config.weather_warning_cache_seconds)
     now = datetime.now(UTC)
     items = []
     for row in rows:
